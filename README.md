@@ -6,25 +6,27 @@
   </a>
 </p>
 <p align="center">
-  <a href="/docs/">Documentation</a> - <a href="#getting-started-">Getting started</a> - <a href="mailto:contact@suite.anct.gouv.fr">Reach out</a>
+  <a href="docs/">Documentation</a> - <a href="#getting-started-">Getting started</a> - <a href="mailto:contact@suite.anct.gouv.fr">Reach out</a>
 </p>
 
 # LST Auth: two-factor authentication codes
 
 LST Auth is the authenticator app of [La Suite territoriale](https://suiteterritoriale.anct.gouv.fr/). It generates the one-time codes that services ask for at sign-in, like Google Authenticator, FreeOTP or Ente Auth, on Android, iOS and the web.
 
+**It works with any service that offers an authenticator app for two-factor authentication**, not only La Suite territoriale: ProConnect, Microsoft, Google, GitHub, banks, administrations... If the service shows a QR code or a key to scan "with your authenticator app", LST Auth can add it. It uses the standard TOTP and HOTP codes, so you can move your accounts to or from any other authenticator app at any time.
+
 <table>
   <tr>
-    <td><img src="/docs/screenshots/en/readme/02-first-run.png" alt="First run guide" width="200"/></td>
-    <td><img src="/docs/screenshots/en/readme/03-accounts.png" alt="Account list with codes" width="200"/></td>
-    <td><img src="/docs/screenshots/en/readme/04-add.png" alt="Ways to add an account" width="200"/></td>
-    <td><img src="/docs/screenshots/en/readme/05-account.png" alt="Account details" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/02-first-run.png" alt="First run guide" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/03-accounts.png" alt="Account list with codes" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/04-add.png" alt="Ways to add an account" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/05-account.png" alt="Account details" width="200"/></td>
   </tr>
   <tr>
-    <td><img src="/docs/screenshots/en/readme/01-welcome.png" alt="Welcome screen" width="200"/></td>
-    <td><img src="/docs/screenshots/en/readme/08-backup-reminder.png" alt="Backup reminder" width="200"/></td>
-    <td><img src="/docs/screenshots/en/readme/06-export.png" alt="Export and backup" width="200"/></td>
-    <td><img src="/docs/screenshots/en/readme/07-settings.png" alt="Settings" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/01-welcome.png" alt="Welcome screen" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/08-backup-reminder.png" alt="Backup reminder" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/06-export.png" alt="Export and backup" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/07-settings.png" alt="Settings" width="200"/></td>
   </tr>
 </table>
 
@@ -32,10 +34,11 @@ French screenshots: [docs/screenshots/fr/readme](docs/screenshots/fr/readme). Al
 
 ## Why use LST Auth ❓
 
-### Standard two-factor codes
+### Standard two-factor codes, for any service
+* 🌐 Works with every service that supports authenticator apps, not just La Suite territoriale
 * 🔢 TOTP and HOTP codes ([RFC 6238](https://www.rfc-editor.org/rfc/rfc6238), [RFC 4226](https://www.rfc-editor.org/rfc/rfc4226)), SHA-1, SHA-256 and SHA-512, 6 to 8 digits, and Steam Guard codes
 * 📷 Add accounts by scanning a QR code, from an image, by pasting a link or by typing the key
-* 🔁 Import from Google Authenticator transfer QR codes and from `otpauth://` lists
+* 🔁 Import from Google Authenticator transfer QR codes and from `otpauth://` lists, exported by most other authenticator apps
 * 👆 Tap an account to copy its code, search when the list gets long
 
 ### Made for everyone

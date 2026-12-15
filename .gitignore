@@ -1,8 +1,9 @@
 node_modules/
 dist/
 coverage/
-# Store screenshots, regenerated with `make screenshots-store`
-screenshots/
+# Store screenshots, regenerated with `make screenshots-store`. Anchored:
+# docs/screenshots (README images) is committed.
+/screenshots/
 *.log
 *.apk
 *.apk.idsig
