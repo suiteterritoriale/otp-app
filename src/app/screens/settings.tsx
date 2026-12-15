@@ -11,7 +11,7 @@ import { Sheet } from "../components/sheet";
 import { LOCK_DELAYS } from "../settings";
 import { useVault } from "../vault-context";
 
-const SOURCE_URL = "https://github.com/suiteterritoriale/totp-app";
+const SOURCE_URL = "https://github.com/suiteterritoriale/otp-app";
 
 function lockDelayLabel(t: Translate, delay: number): string {
   if (delay === 0) return t("settings.lockImmediately");

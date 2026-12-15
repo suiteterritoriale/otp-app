@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://github.com/suiteterritoriale/totp-app/blob/main/CONTRIBUTING.md"><img alt="PRs Welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=shields"/></a>
-  <img alt="GitHub commit activity" src="https://img.shields.io/github/commit-activity/m/suiteterritoriale/totp-app"/>
-  <a href="https://github.com/suiteterritoriale/totp-app/blob/main/LICENSE">
-    <img alt="MIT License" src="https://img.shields.io/github/license/suiteterritoriale/totp-app"/>
+  <a href="https://github.com/suiteterritoriale/otp-app/blob/main/CONTRIBUTING.md"><img alt="PRs Welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=shields"/></a>
+  <img alt="GitHub commit activity" src="https://img.shields.io/github/commit-activity/m/suiteterritoriale/otp-app"/>
+  <a href="https://github.com/suiteterritoriale/otp-app/blob/main/LICENSE">
+    <img alt="MIT License" src="https://img.shields.io/github/license/suiteterritoriale/otp-app"/>
   </a>
 </p>
 <p align="center">
