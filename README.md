@@ -17,16 +17,16 @@ LST Auth is the authenticator app of [La Suite territoriale](https://suiteterrit
 
 <table>
   <tr>
+    <td><img src="docs/screenshots/en/readme/01-welcome.png" alt="Welcome screen" width="200"/></td>
     <td><img src="docs/screenshots/en/readme/02-first-run.png" alt="First run guide" width="200"/></td>
     <td><img src="docs/screenshots/en/readme/03-accounts.png" alt="Account list with codes" width="200"/></td>
     <td><img src="docs/screenshots/en/readme/04-add.png" alt="Ways to add an account" width="200"/></td>
-    <td><img src="docs/screenshots/en/readme/05-account.png" alt="Account details" width="200"/></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/en/readme/01-welcome.png" alt="Welcome screen" width="200"/></td>
-    <td><img src="docs/screenshots/en/readme/08-backup-reminder.png" alt="Backup reminder" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/05-account.png" alt="Account details" width="200"/></td>
     <td><img src="docs/screenshots/en/readme/06-export.png" alt="Export and backup" width="200"/></td>
     <td><img src="docs/screenshots/en/readme/07-settings.png" alt="Settings" width="200"/></td>
+    <td><img src="docs/screenshots/en/readme/08-backup-reminder.png" alt="Backup reminder" width="200"/></td>
   </tr>
 </table>
 
