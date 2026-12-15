@@ -38,7 +38,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? "dev"),
   },
   server: {
-    port: 8950,
+    port: 8919,
     host: true,
   },
   build: {

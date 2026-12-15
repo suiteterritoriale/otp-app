@@ -4,7 +4,7 @@ One web codebase (React, Vite, TanStack Router, La Suite ui-kit) runs:
 
 - in the browser (web version),
 - inside Capacitor on Android and iOS,
-- later inside a desktop shell (Electron or Tauri).
+- inside Electron on macOS, Windows and Linux.
 
 ```
 src/
@@ -14,23 +14,28 @@ src/
   platform/   What differs per platform, behind the Platform interface
               (types.ts): key store, vault storage, clipboard, file saving,
               screen capture events.
-                web.ts     IndexedDB, WebAuthn PRF passkeys, browser key
-                native.ts  calls the NativeVault Capacitor plugin
+                web.ts          IndexedDB, WebAuthn PRF passkeys, browser key
+                native.ts       calls the NativeVault Capacitor plugin
+                desktop.ts      calls the Electron main process (window.lstDesktop)
+                gcmkw-store.ts  key store shared by native.ts and desktop.ts
   app/        React UI. Never touches raw secrets except to export them.
   i18n/       French and English strings, typed.
 android/      Capacitor Android project. NativeVaultPlugin.java, MainActivity.java.
 ios/          Capacitor iOS project. NativeVaultPlugin.swift, CapacitorView.swift.
+desktop/      Electron main process and preload (src/), native key store
+              addon for macOS and Windows (native/), icons. docs/desktop.md.
 tools/        decrypt-backup.mjs: standalone backup decryption.
-scripts/      check-release-config.mjs (release guard), e2e.mjs (end-to-end
-              tests), screenshots.mjs, generate-icons.sh; lib/browser.mjs
-              drives headless Chrome for the last two.
+scripts/      check-release-config.mjs (release guard), e2e.mjs and
+              desktop-e2e.mjs (end-to-end tests), desktop.mjs (desktop build),
+              screenshots.mjs, generate-icons.sh; lib/browser.mjs drives
+              Chrome and Electron over the DevTools protocol.
 ```
 
 ## Data flow
 
 1. **Setup**: the user picks a protection. The key store creates a wrapping
-   key (native: Keystore / Keychain; web: passkey or browser key) and wraps a
-   fresh CEK. `VaultSession.create` writes an empty vault JWE.
+   key (native: Keystore / Keychain; desktop: Keychain, Windows Hello or the
+   keyring; web: passkey or browser key) and wraps a fresh CEK. `VaultSession.create` writes an empty vault JWE.
 2. **Unlock**: the key store unwraps the CEK (biometric prompt, passkey
    prompt). It is imported as a non-extractable AES-GCM `CryptoKey`. The vault
    is decrypted, each secret is imported as a non-extractable HMAC `CryptoKey`
@@ -52,16 +57,18 @@ The ui-kit brings many transitive packages (data grid, PDF viewer, ...) that
 the app does not import; they are tree-shaken from the bundle but remain in
 `node_modules` and in the audit surface.
 
-Development: TypeScript, Vite, Vitest, fast-check, ESLint, the Capacitor CLI
-and `jose`, which is only used in tests to prove interoperability.
+Development: TypeScript, Vite, Vitest, fast-check, ESLint, the Capacitor CLI,
+`jose`, which is only used in tests to prove interoperability, and for the
+desktop app Electron, `@electron/packager`, `@electron/fuses`, the signing
+tools and `node-api-headers`.
 
 ## Desktop
 
-`src/platform` is the seam for a desktop build. A desktop shell needs a key
-store implementation (Windows Hello, Touch ID, Secret Service) and file
-storage. Tauri 2 is the preferred candidate: smaller, Rust core, and its
-`keyring` integration avoids Electron `safeStorage` weaknesses on Windows and
-Linux. The web build with a passkey already works on desktop browsers.
+Electron was chosen over shells that use the OS web engine (Tauri, Wails) so
+the app does not depend on the WebView version of each OS, and over Servo,
+which has no WebAuthn and no stable embedding API yet. Its `safeStorage` has
+no user verification, so the `device` key store is a small native addon of
+our own (`docs/desktop.md`).
 
 ### Layout on wide screens
 

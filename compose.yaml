@@ -29,9 +29,9 @@ services:
 
   dev:
     extends: node
-    command: npx vite --host 0.0.0.0 --port 8950
+    command: npx vite --host 0.0.0.0 --port 8919
     ports:
-      - "8950:8950"
+      - "8919:8919"
 
   # The production image: Caddy serving the web build, as deployed.
   web:

@@ -93,3 +93,36 @@ jobs:
       # Android lint: it caught a missing USE_BIOMETRIC permission once.
       - run: ./gradlew --no-daemon lintRelease
         working-directory: android
+
+  # Unsigned desktop packages: compiles the native key store addon, checks
+  # the Electron downloads against their pinned checksums, flips the fuses.
+  desktop:
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x64
+          - os: macos-15
+            arch: universal
+          - os: windows-2025
+            arch: x64
+          - os: windows-2025
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/desktop.mjs native --arch ${{ matrix.arch }}
+      - run: node scripts/desktop.mjs package --arch ${{ matrix.arch }}
+      - if: runner.os == 'Linux'
+        run: |
+          command -v xvfb-run || { sudo apt-get update && sudo apt-get install -y xvfb; }
+          xvfb-run -a node scripts/desktop-e2e.mjs

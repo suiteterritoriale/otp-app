@@ -33,14 +33,22 @@ export const en = {
   "setup.intro": "Your sign-in codes, kept safe on this device.",
   "setup.start": "Get started",
   "setup.device.hint": "Your phone will ask for your fingerprint, your face or your code.",
+  "setup.device.hintMacos": "Your Mac will ask for Touch ID or your password.",
+  "setup.device.hintWindows": "Windows Hello will ask for your face, your fingerprint or your PIN.",
   "setup.passkey.hint":
     "Your device will ask for your fingerprint, your face or your code, and save a passkey named \"LST Auth\". Never delete it: your accounts would be lost.",
   "setup.noDeviceLock":
     "Set a screen lock (code, fingerprint or face recognition) in your phone settings, then try again.",
+  "setup.noWindowsHello":
+    "To protect your accounts, set up Windows Hello (PIN, fingerprint or face) in the Windows settings, then try again.",
+  "setup.linux":
+    "Linux has no standard way to ask for your password or fingerprint before opening your accounts.",
   "setup.retry": "Try again",
   "setup.browser.title": "No protection",
   "setup.browser.description":
     "Your accounts are encrypted with a key kept by this browser, but anyone using this browser session can see them.",
+  "setup.computer.description":
+    "Your accounts are encrypted with a key kept by your system keyring, but anyone or any program using your session on this computer can see them.",
   "setup.browser.accept": "I understand my accounts will not be protected by a lock",
   "setup.browser.action": "Continue without protection",
 
@@ -48,6 +56,7 @@ export const en = {
   "unlock.passkey": "Use your passkey to see your codes.",
   "unlock.action": "Unlock",
   "unlock.reason": "Unlock your accounts",
+  "unlock.reasonDesktop": "unlock your accounts",
   "unlock.lost":
     "Your accounts cannot be decrypted on this device anymore, for example after the screen lock was removed. Delete the data and restore your accounts from a backup.",
   "unlock.trouble":
@@ -191,6 +200,7 @@ export const en = {
   "settings.importHint": "Get your accounts back on this phone",
   "settings.protect.title": "Protect my accounts",
   "settings.protect.hint": "For now, anyone using this browser can see your codes.",
+  "settings.protect.hintDesktop": "For now, anyone using your session on this computer can see your codes.",
   "settings.protect.description":
     "Your accounts will be locked with a passkey named \"LST Auth\": your device will ask for your fingerprint, your face or your code each time you open the app. Never delete this passkey: your accounts would be lost.",
   "settings.protect.action": "Turn on protection",

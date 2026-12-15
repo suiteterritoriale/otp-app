@@ -253,4 +253,8 @@ export const webPlatform: Platform = {
   onScreenCaptureChange() {
     return () => {};
   },
+
+  onLockRequest() {
+    return () => {};
+  },
 };

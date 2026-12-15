@@ -35,14 +35,22 @@ export const fr: Record<MessageKey, string> = {
   "setup.intro": "Vos codes de connexion, gardés en sécurité sur cet appareil.",
   "setup.start": "Commencer",
   "setup.device.hint": "Votre téléphone va vous demander votre empreinte, votre visage ou votre code.",
+  "setup.device.hintMacos": "Votre Mac va vous demander Touch ID ou votre mot de passe.",
+  "setup.device.hintWindows": "Windows Hello va vous demander votre visage, votre empreinte ou votre code PIN.",
   "setup.passkey.hint":
     "Votre appareil va vous demander votre empreinte, votre visage ou votre code, et enregistrer une clé d'accès nommée « LST Auth ». Ne la supprimez jamais : vos comptes seraient perdus.",
   "setup.noDeviceLock":
     "Définissez un verrouillage d'écran (code, empreinte ou visage) dans les réglages de votre téléphone, puis réessayez.",
+  "setup.noWindowsHello":
+    "Pour protéger vos comptes, configurez Windows Hello (code PIN, empreinte ou visage) dans les paramètres de Windows, puis réessayez.",
+  "setup.linux":
+    "Linux n'offre pas de moyen standard de demander votre mot de passe ou votre empreinte avant d'ouvrir vos comptes.",
   "setup.retry": "Réessayer",
   "setup.browser.title": "Sans protection",
   "setup.browser.description":
     "Vos comptes sont chiffrés avec une clé conservée par ce navigateur, mais toute personne utilisant cette session du navigateur peut les voir.",
+  "setup.computer.description":
+    "Vos comptes sont chiffrés avec une clé gardée par le trousseau de votre système, mais toute personne ou tout programme utilisant votre session sur cet ordinateur peut les voir.",
   "setup.browser.accept": "Je comprends que mes comptes ne seront pas protégés par un verrouillage",
   "setup.browser.action": "Continuer sans protection",
 
@@ -50,6 +58,7 @@ export const fr: Record<MessageKey, string> = {
   "unlock.passkey": "Utilisez votre clé d'accès pour voir vos codes.",
   "unlock.action": "Déverrouiller",
   "unlock.reason": "Déverrouiller vos comptes",
+  "unlock.reasonDesktop": "déverrouiller vos comptes",
   "unlock.lost":
     "Vos comptes ne peuvent plus être déchiffrés sur cet appareil, par exemple après la suppression du verrouillage d'écran. Supprimez les données et restaurez vos comptes depuis une sauvegarde.",
   "unlock.trouble":
@@ -197,6 +206,7 @@ export const fr: Record<MessageKey, string> = {
   "settings.importHint": "Retrouver vos comptes sur ce téléphone",
   "settings.protect.title": "Protéger mes comptes",
   "settings.protect.hint": "Pour l'instant, toute personne utilisant ce navigateur peut voir vos codes.",
+  "settings.protect.hintDesktop": "Pour l'instant, toute personne utilisant votre session sur cet ordinateur peut voir vos codes.",
   "settings.protect.description":
     "Vos comptes seront verrouillés par une clé d'accès nommée « LST Auth » : votre appareil vous demandera votre empreinte, votre visage ou votre code à chaque ouverture de l'application. Ne supprimez jamais cette clé d'accès : vos comptes seraient perdus.",
   "settings.protect.action": "Activer la protection",

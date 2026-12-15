@@ -11,7 +11,7 @@
 
 # LST Auth: two-factor authentication codes
 
-LST Auth is the authenticator app of [La Suite territoriale](https://suiteterritoriale.anct.gouv.fr/). It generates the one-time codes that services ask for at sign-in, like Google Authenticator, FreeOTP or Ente Auth, on Android, iOS and the web.
+LST Auth is the authenticator app of [La Suite territoriale](https://suiteterritoriale.anct.gouv.fr/). It generates the one-time codes that services ask for at sign-in, like Google Authenticator, FreeOTP or Ente Auth, on Android, iOS, macOS, Windows, Linux and the web.
 
 **It works with any service that offers an authenticator app for two-factor authentication**, not only La Suite territoriale: ProConnect, Microsoft, Google, GitHub, banks, administrations... If the service shows a QR code or a key to scan "with your authenticator app", LST Auth can add it. It uses the standard TOTP and HOTP codes, so you can move your accounts to or from any other authenticator app at any time.
 
@@ -51,10 +51,10 @@ French screenshots: [docs/screenshots/fr/readme](docs/screenshots/fr/readme). Al
 * 🚫 Export is always free and never locked
 
 ### Security first
-* 🔐 Vault encrypted with a key held by the device (Android Keystore, iOS Keychain), released only after Face ID, fingerprint or the device code
+* 🔐 Vault encrypted with a key held by the device (Android Keystore, iOS and macOS Keychain, Windows Hello), released only after Face ID, Touch ID, fingerprint or the device code
 * 🔑 On the web, protected by a passkey
 * ✈️ Works offline: no network permission, no account, no analytics, no tracking
-* 🙈 Screenshots blocked (Android), codes hidden during screen recording (iOS), sensitive clipboard cleared after 30 seconds
+* 🙈 Screenshots blocked (Android, macOS, Windows), codes hidden during screen recording (iOS), sensitive clipboard cleared after 30 seconds
 * 🧾 Auditable: standard formats (JWE, otpauth), WebCrypto only, no crypto library, documented [threat model](docs/threat-model.md)
 
 ### Accessible and bilingual
@@ -76,7 +76,7 @@ $ docker compose version
 
 ```shellscript
 $ make bootstrap   # install dependencies from the lockfile
-$ make dev         # http://localhost:8950
+$ make dev         # http://localhost:8919
 ```
 
 Run `make help` to list every command.
@@ -105,6 +105,17 @@ The Android and iOS apps are the same web app in a [Capacitor](https://capacitor
 * **iOS** (macOS): Xcode with the iOS 16+ SDK. `make mobile-ios` builds the web bundle and opens Xcode.
 
 The application ID, the name and the Apple team come from a `.env` file (see `.env.example`): the repository holds no publisher's identifiers. Before a store release, `make release-check` fails if the build carries development settings. Details in [docs/mobile.md](docs/mobile.md).
+
+### Desktop apps
+
+macOS, Windows and Linux get the same web app in [Electron](https://www.electronjs.org/), with a small native addon for Touch ID and Windows Hello. Builds run on the host, with Node 26:
+
+```shellscript
+$ make desktop-run       # build and start the app
+$ make desktop-package   # package it for this OS in build/desktop/out
+```
+
+Details, signing and security choices in [docs/desktop.md](docs/desktop.md).
 
 ### Recover a backup without the app
 
@@ -143,6 +154,7 @@ Store images are JPEG without alpha channel, as both stores require.
 * [Vault and backup format](docs/vault-format.md)
 * [otpauth URI handling](docs/otpauth.md)
 * [Mobile apps](docs/mobile.md)
+* [Desktop apps](docs/desktop.md)
 * [Web version hosting](docs/web.md)
 
 ## Contributing 🙌

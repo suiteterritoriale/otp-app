@@ -24,7 +24,7 @@ export type VaultStatus = "loading" | "error" | "empty" | "locked" | "unlocked";
  */
 const SYSTEM_UI_GRACE_MS = 2 * 60 * 1000;
 
-/** Web only: lock after this long without keyboard, mouse or touch input. */
+/** Web and desktop: lock after this long without keyboard, mouse or touch input. */
 const IDLE_LOCK_MS = 5 * 60 * 1000;
 
 interface VaultContextValue {
@@ -120,6 +120,15 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     setStatus(serializedRef.current ? "locked" : "empty");
   }, [openSession]);
 
+  // Desktop: the session locked or the computer went to sleep.
+  useEffect(
+    () =>
+      platform.onLockRequest(() => {
+        if (sessionRef.current) lock();
+      }),
+    [lock],
+  );
+
   // Lock when the app stays in the background longer than the setting. Timers
   // do not run while a mobile app is suspended, so the elapsed time is also
   // checked when it comes back.
@@ -158,7 +167,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   // Web and desktop: a window can stay visible on an unattended computer, so
   // the vault also locks after a while without any input.
   useEffect(() => {
-    if (status !== "unlocked" || platform.name !== "web") return;
+    if (status !== "unlocked" || platform.name === "android" || platform.name === "ios") return;
     let timer = window.setTimeout(lock, IDLE_LOCK_MS);
     const onActivity = () => {
       window.clearTimeout(timer);

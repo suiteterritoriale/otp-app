@@ -66,11 +66,12 @@ Stored on the device only:
 | Android | `noBackupFilesDir/vault.json`, written with `AtomicFile`, excluded from backups and device transfers |
 | iOS | `Application Support/vault.json`, `NSFileProtectionComplete`, atomic write, excluded from backups |
 | Web | IndexedDB, database `totp-app`, key `vault` |
+| Desktop | `vault.json` in the app data directory (`~/Library/Application Support/LST Auth`, `%APPDATA%\LST Auth`, `~/.config/LST Auth`), mode 0600, atomic write |
 
 The content key (CEK) is random (32 bytes from the platform CSPRNG). It has one
 recipient per unlock method, identified by `kid`:
 
-### `kid: "device"` (Android and iOS), `A256GCMKW`
+### `kid: "device"` (Android, iOS, macOS, Windows), `A256GCMKW`
 
 The CEK is wrapped with AES-256-GCM by a key encryption key held by the OS:
 
@@ -87,6 +88,16 @@ The CEK is wrapped with AES-256-GCM by a key encryption key held by the OS:
   access control (Face ID, Touch ID or passcode). The item never syncs, is not
   in backups and is deleted if the passcode is removed. The wrap uses CryptoKit
   `AES.GCM`.
+- **macOS**: the same Keychain item as iOS (Touch ID or the account password),
+  in the data protection keychain. The desktop main process wraps with Node's
+  `aes-256-gcm` (`desktop/src/keystore.ts`).
+- **Windows**: a Windows Hello key (`KeyCredentialManager`, RSA in the TPM)
+  can only sign. Its RSASSA-PKCS1-v1_5 signature of the fixed challenge
+  `fr.gouv.anct.suite.totp/windows-hello-challenge/v1` is deterministic, so it
+  goes through HKDF-SHA-256 (empty salt, info
+  `fr.gouv.anct.suite.totp/windows-hello-kek/v1`) to the AES-256 key
+  encryption key. Only that TPM key can produce it, after face, fingerprint or
+  PIN verification. KeePassXC and Bitwarden use the same construction.
 
 The native code returns the IV, ciphertext and tag, which become the `iv` and
 `tag` recipient header parameters and `encrypted_key`.
@@ -108,14 +119,23 @@ IndexedDB. It protects against copying the vault data alone, but not against
 anyone using the same browser profile. The UI requires an explicit
 acknowledgement before choosing it.
 
+### `kid: "browser"` (desktop, opt-in), `A256GCMKW`
+
+The same mode on desktop, and the only one on Linux, which has no key store
+with user verification. 32 random bytes in `keyring-key.json` next to the
+vault, encrypted by Electron's `safeStorage` (Keychain, DPAPI, Secret Service
+or KWallet) when the OS offers it, in clear otherwise (`"protected": false`).
+Any program of the user's session can get it.
+
 ### Changing the protection
 
-A vault in `browser` mode can be moved to a passkey from the settings. The
+A vault in `browser` mode can be moved to a passkey (web) or to the device
+key (desktop) from the settings. The
 CEK is not extractable, so it cannot be wrapped for a new recipient: the app
 decrypts the entries and writes a new vault with a fresh CEK and a single
-`passkey` recipient. The old browser key is deleted only once the new vault is
-stored, so a cancelled or failed passkey prompt leaves the existing vault and
-key untouched.
+new recipient. The old browser key is deleted only once the new vault is
+stored, so a cancelled or failed prompt leaves the existing vault and key
+untouched.
 
 ### Updates
 
