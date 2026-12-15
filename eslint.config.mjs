@@ -4,7 +4,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "android", "ios", "node_modules"] },
+  { ignores: ["dist", "build", "android", "ios", "node_modules"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -33,7 +33,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ["scripts/**/*.mjs", "tools/**/*.mjs", "*.config.{ts,mjs}"],
+    files: ["scripts/**/*.mjs", "tools/**/*.mjs", "*.config.{ts,mjs}", "desktop/**/*.{ts,cts}"],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // The sandboxed preload is CommonJS: `import x = require()` is the only
+    // import form TypeScript allows there.
+    files: ["desktop/src/preload.cts"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
 );

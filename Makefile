@@ -106,6 +106,22 @@ mobile-ios: mobile-build ## Open the Xcode project (host, macOS)
 	@open ios/App/App.xcodeproj
 .PHONY: mobile-ios
 
+## -- Desktop (host: needs Node; macOS: Xcode command line tools; Windows: Visual Studio C++ tools)
+
+desktop-run: build ## Build and start the desktop app with the development Electron
+	@node scripts/desktop.mjs native
+	@node scripts/desktop.mjs run
+.PHONY: desktop-run
+
+desktop-package: build ## Package the desktop app for this OS into build/desktop/out (signing: docs/desktop.md)
+	@node scripts/desktop.mjs native
+	@node scripts/desktop.mjs package
+.PHONY: desktop-package
+
+desktop-e2e: build ## End-to-end tests of the desktop app (Linux server: xvfb-run make desktop-e2e)
+	@node scripts/desktop-e2e.mjs
+.PHONY: desktop-e2e
+
 ## -- Screenshots (host: needs Node and Chrome or Chromium, CHROME_PATH to override)
 
 screenshots: ## Regenerate the README screenshots (docs/screenshots, FR and EN)

@@ -3,16 +3,8 @@
 // ios/App/App/NativeVaultPlugin.swift).
 
 import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
-import { base64Decode, base64Encode } from "../core/encoding";
-import { a256gcmkwRecipient, importCek, readA256gcmkw, type JweRecipient } from "../core/jwe";
-import { KeyStoreError, type KeyStore, type Platform } from "./types";
-
-interface WrappedKey {
-  /** Standard base64. */
-  iv: string;
-  tag: string;
-  encryptedKey: string;
-}
+import { gcmKwKeyStore, type WrappedKey } from "./gcmkw-store";
+import { KeyStoreError, type Platform } from "./types";
 
 interface NativeVaultPlugin {
   /** Whether a device passcode is set, which the key store requires. */
@@ -60,60 +52,20 @@ export function setNativeUnlockReason(reason: string): void {
   unlockReason = reason;
 }
 
-const deviceStore: KeyStore = {
-  kind: "device",
+async function native<T>(action: () => Promise<T>): Promise<T> {
+  try {
+    return await action();
+  } catch (error) {
+    throw asKeyStoreError(error);
+  }
+}
 
-  async createSlot() {
-    try {
-      await NativeVault.createKey();
-    } catch (error) {
-      throw asKeyStoreError(error);
-    }
-    return async (cek) => {
-      let wrapped: WrappedKey;
-      try {
-        wrapped = await NativeVault.wrapKey({ key: base64Encode(cek), reason: unlockReason });
-      } catch (error) {
-        throw asKeyStoreError(error);
-      }
-      return a256gcmkwRecipient(
-        {
-          iv: base64Decode(wrapped.iv),
-          tag: base64Decode(wrapped.tag),
-          encryptedKey: base64Decode(wrapped.encryptedKey),
-        },
-        { kid: "device" },
-      );
-    };
-  },
-
-  async unwrap(recipients: JweRecipient[]) {
-    const recipient = recipients.find((r) => r.header.kid === "device");
-    if (!recipient) throw new KeyStoreError("No matching unlock slot", "unavailable");
-    const { iv, tag, encryptedKey } = readA256gcmkw(recipient);
-    let raw: Uint8Array;
-    try {
-      const result = await NativeVault.unwrapKey({
-        iv: base64Encode(iv),
-        tag: base64Encode(tag),
-        encryptedKey: base64Encode(encryptedKey),
-        reason: unlockReason,
-      });
-      raw = base64Decode(result.key);
-    } catch (error) {
-      throw asKeyStoreError(error);
-    }
-    try {
-      return await importCek(raw);
-    } finally {
-      raw.fill(0);
-    }
-  },
-
-  async destroy() {
-    await NativeVault.deleteKey();
-  },
-};
+const deviceStore = gcmKwKeyStore("device", {
+  create: () => native(() => NativeVault.createKey()),
+  wrap: (key) => native(() => NativeVault.wrapKey({ key, reason: unlockReason })),
+  unwrap: (wrapped) => native(async () => (await NativeVault.unwrapKey({ ...wrapped, reason: unlockReason })).key),
+  destroy: () => NativeVault.deleteKey(),
+});
 
 export const nativePlatform: Platform = {
   name: Capacitor.getPlatform() === "ios" ? "ios" : "android",
@@ -164,5 +116,10 @@ export const nativePlatform: Platform = {
     return () => {
       void handle.then((h) => h.remove());
     };
+  },
+
+  // The app locks through Capacitor's pause events (vault-context.tsx).
+  onLockRequest() {
+    return () => {};
   },
 };

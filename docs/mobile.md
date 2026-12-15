@@ -87,7 +87,7 @@ These need a real device and cannot run in CI:
 
 - [ ] Setup on a device without screen lock shows the "set a screen lock" message.
 - [ ] Setup prompts for biometrics or the device code, then shows an empty list.
-- [ ] Kill and reopen: unlock prompt, cancel shows "Unlock was cancelled", retry works.
+- [ ] Kill and reopen: unlock prompt, cancel shows "Cancelled. You can try again.", retry works.
 - [ ] Enroll a new fingerprint / Face ID: unlock still works.
 - [ ] Remove the screen lock, set it again: unlock reports the key is gone and offers to delete the data.
 - [ ] Scan a QR code: camera permission prompt, then the confirmation screen.

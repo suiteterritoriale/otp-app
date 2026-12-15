@@ -10,20 +10,20 @@
 
 | Threat | Mitigation |
 | --- | --- |
-| Lost or stolen locked device | Vault encrypted with a key that the Keystore / Keychain only releases after biometrics or the device passcode (`docs/vault-format.md`). Auto-lock in the background (immediately to 5 min, default 30 s). |
+| Lost or stolen locked device | Vault encrypted with a key that the Keystore / Keychain / Windows Hello only releases after biometrics or the device passcode (`docs/vault-format.md`). Auto-lock in the background (immediately to 5 min, default 30 s); desktop also locks with the session and on sleep. |
 | Someone using the unlocked app briefly | Export, QR display and every other way of extracting secrets ask for the device lock or passkey again. |
 | Biometric bypass by hooking the app (Frida, objection) | The key is cryptographically bound to authentication (`CryptoObject` on Android, Keychain access control on iOS). A boolean "authenticated" result is never trusted. |
 | Cloud or adb backups, device-to-device transfer | Android: `allowBackup="false"`, data extraction rules excluding everything, vault in `noBackupFilesDir`. iOS: vault excluded from backup, Keychain item `ThisDeviceOnly`. A copied vault is unreadable anyway without the device key. |
-| Screenshots, screen recording, casting, app switcher thumbnail | Android: `FLAG_SECURE`, `setRecentsScreenshotEnabled(false)`. iOS: codes hidden while the screen is captured (also when capture was already running at launch), app switcher snapshot covered. |
+| Screenshots, screen recording, casting, app switcher thumbnail | Android: `FLAG_SECURE`, `setRecentsScreenshotEnabled(false)`. iOS: codes hidden while the screen is captured (also when capture was already running at launch), app switcher snapshot covered. macOS, Windows: window excluded from capture (`setContentProtection`). |
 | Overlay (tapjacking) and accessibility malware reading the screen | Android: touches through another app's overlay are ignored (`setFilterTouchesWhenObscured`); on Android 14+ the WebView is marked `accessibilityDataSensitive`, so only accessibility tools such as TalkBack can read it. |
-| Clipboard snooping | Android: clip flagged sensitive (hidden from previews and keyboards), cleared after 30 s. iOS: local only (no Universal Clipboard), expires after 30 s. Web: cleared after 30 s only where clipboard reading is already allowed (Chrome with the permission granted); elsewhere it stays until replaced. |
+| Clipboard snooping | Android: clip flagged sensitive (hidden from previews and keyboards), cleared after 30 s. iOS: local only (no Universal Clipboard), expires after 30 s. Desktop: cleared after 30 s and on quit; concealed type on macOS, excluded from history and cloud clipboard on Windows. Web: cleared after 30 s only where clipboard reading is already allowed (Chrome with the permission granted); elsewhere it stays until replaced. |
 | Exported secrets lingering | Android: the file to save is kept out of Capacitor's saved activity state and zeroed after writing. iOS: the temporary export file is deleted after the save dialog, or at the next launch. |
-| Several tabs of the web app | Each write checks, under a Web Lock, that the stored vault is the one the tab read; other tabs lock and reload when the vault changes. |
-| Network attackers, server compromise, tracking | No network access: no INTERNET permission on Android release builds (enforced by the build), CSP `connect-src 'self'`, no analytics, no crash reporting, no remote icons, no over-the-air updates. |
-| Malicious QR codes or import files | Strict parsers with size limits (`otpauth` 4 KiB, migration 8 KiB, backup files 8 MiB, text files 1 MiB, images 20 MiB), fuzzed with fast-check. Labels are limited to 256 UTF-8 bytes and refuse control characters, bidirectional overrides (spoofed service names) and lone surrogates. Every stored URI is parsed back before the vault is written, so no account can make the vault unreadable. Every account is shown before it is saved. No HTML rendering of user data, no `innerHTML` (enforced by lint). |
-| Code injection in the WebView | Strict CSP without `unsafe-inline` or `unsafe-eval` (only `wasm-unsafe-eval` for the QR decoder), all assets bundled, WebView debugging disabled in release builds. |
+| Several tabs of the web app | Each write checks, under a Web Lock, that the stored vault is the one the tab read; other tabs lock and reload when the vault changes. Desktop: a single app instance. |
+| Network attackers, server compromise, tracking | No network access: no INTERNET permission on Android release builds (enforced by the build), every request outside the app cancelled by the desktop main process, CSP `connect-src 'self'`, no analytics, no crash reporting, no remote icons, no over-the-air updates. |
+| Malicious QR codes or import files | Strict parsers with size limits (`otpauth` 4 KiB, migration 8 KiB, backup files 8 MiB, text files 1 MiB, images 20 MiB), fuzzed with fast-check. Images are decoded by zxing-cpp inside WebAssembly, never by the browser's image decoders. Labels are limited to 256 UTF-8 bytes and refuse control characters, bidirectional overrides (spoofed service names) and lone surrogates. Every stored URI is parsed back before the vault is written, so no account can make the vault unreadable. Every account is shown before it is saved. No HTML rendering of user data, no `innerHTML` (enforced by lint). |
+| Code injection in the WebView | Strict CSP without `unsafe-inline` or `unsafe-eval` (only `wasm-unsafe-eval` for the QR decoder), all assets bundled, WebView debugging disabled in release builds. Desktop: sandboxed renderer without Node.js, a fixed IPC API with validated arguments, Electron fuses and ASAR integrity (`docs/desktop.md`). |
 | Weak or stolen backup file | Encrypted with a 130-bit random code generated by the app, not a user password (ANSSI RègleSecretFaibleEntropie). |
-| Supply chain | Few runtime dependencies, exact versions, lockfile, 7 day release cooldown, install scripts disabled, GitHub Actions pinned by commit, `npm audit` in CI, Dependabot with cooldown. Android: Gradle distribution and every Maven artifact pinned by SHA-256, wrapper JAR validated in CI (`docs/mobile.md`). |
+| Supply chain | Few runtime dependencies, exact versions, lockfile, 7 day release cooldown, install scripts disabled, GitHub Actions pinned by commit, `npm audit` in CI, Dependabot with cooldown. Android: Gradle distribution and every Maven artifact pinned by SHA-256, wrapper JAR validated in CI (`docs/mobile.md`). Desktop: Electron binaries checked against the checksums of the pinned `electron` package, native addon built from source. |
 
 ## Out of scope
 
@@ -57,7 +57,16 @@
 - Web storage can be evicted: Safari deletes script-written storage of sites
   not visited for 7 days unless the app is added to the home screen. The
   backup reminder is the mitigation.
-- On the web, the auto-lock only reacts to the tab being hidden: a window left
-  visible stays unlocked.
+- On the web, a window left visible stays unlocked until 5 minutes without
+  input.
+- Desktop: Chromium security fixes reach users only through new releases (no
+  network, so no auto-update). Releases must follow Electron's security
+  releases (`docs/desktop.md`).
+- Linux desktop has no key store asking for the user: only the "no
+  protection" mode, with the key in the session keyring.
+- Windows Hello keys are per user, not per app: another program of the same
+  user can request a signature, behind the Windows Hello prompt.
+- The desktop content key and key encryption key pass through the main
+  process memory (JavaScript), as on mobile through the native bridge.
 - The QR scanner runs in the WebView (`getUserMedia`): the camera permission is
   requested by Capacitor when the scanner opens.

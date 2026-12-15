@@ -1,11 +1,12 @@
 #!/usr/bin/env sh
 # Regenerates the native launcher icons and splash screens from
 # src/assets/logo.svg. Requires rsvg-convert (librsvg) and python3 with Pillow
-# (only to drop the alpha channel of the iOS icon, which App Store refuses).
+# (to drop the alpha channel of the iOS icon, which App Store refuses, and to
+# write the desktop .icns and .ico files).
 #
 #   sh scripts/generate-icons.sh
 #
-# Commit the regenerated files under android/ and ios/.
+# Commit the regenerated files under android/, ios/ and desktop/icons/.
 
 set -eu
 
@@ -50,6 +51,19 @@ import sys
 from PIL import Image
 Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2])
 " "$TMP/ios.png" "$IOS/AppIcon.appiconset/AppIcon-512@2x.png"
+
+# Desktop: rounded square with transparent corners. macOS .icns, Windows .ico,
+# and the PNG Linux shows for the window.
+DESKTOP=desktop/icons
+rsvg-convert -w 1024 -h 1024 "$TMP/square.svg" -o "$TMP/desktop.png"
+cp "$TMP/desktop.png" "$DESKTOP/icon.png"
+python3 -I -c "
+import sys
+from PIL import Image
+image = Image.open(sys.argv[1]).convert('RGBA')
+image.save(sys.argv[2], format='ICNS')
+image.save(sys.argv[3], format='ICO', sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+" "$TMP/desktop.png" "$DESKTOP/icon.icns" "$DESKTOP/icon.ico"
 
 # Splash screens: logo centered on white, a quarter of the short side.
 splash() {

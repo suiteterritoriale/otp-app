@@ -16,6 +16,7 @@ import { ImportDraftProvider } from "./app/import-draft";
 import { router } from "./app/router";
 import { VaultProvider } from "./app/vault-context";
 import { detectLanguage, I18nProvider, makeTranslate } from "./i18n";
+import { setDesktopUnlockReason } from "./platform/desktop";
 import { setNativeUnlockReason } from "./platform/native";
 
 const language = detectLanguage();
@@ -24,6 +25,7 @@ document.documentElement.lang = language;
 // desktop, not for the native mobile apps.
 if (Capacitor.isNativePlatform()) document.documentElement.classList.add("native");
 setNativeUnlockReason(makeTranslate(language)("unlock.reason"));
+setDesktopUnlockReason(makeTranslate(language)("unlock.reasonDesktop"));
 
 // Dark mode is disabled for now. Setting this to true makes the app follow the
 // system light/dark setting again (ui-kit themes anct-light / anct-dark); also

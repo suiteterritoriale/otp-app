@@ -1,11 +1,11 @@
 import { Button, Input } from "@gouvfr-lasuite/ui-components";
 import { useEffect, useState } from "react";
 import { useI18n, type MessageKey, type Translate } from "../../i18n";
-import { platform } from "../../platform";
+import { isDesktop, platform, type ProtectionKind } from "../../platform";
 import { Icon } from "../components/icon";
 import { ErrorText, Page } from "../components/layout";
 import { useToast } from "../components/toast";
-import { keyStoreErrorMessage } from "./setup";
+import { deviceHint, keyStoreErrorMessage } from "./setup";
 import { List, ListButton, ListExternalLink, ListLink } from "../components/list";
 import { Sheet } from "../components/sheet";
 import { LOCK_DELAYS } from "../settings";
@@ -86,8 +86,8 @@ export function ResetVault() {
   );
 }
 
-/** Offered while the accounts have no lock (web "no protection" mode). */
-function ProtectSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Offered while the accounts have no lock ("no protection" mode). */
+function ProtectSheet({ kind, open, onClose }: { kind: ProtectionKind; open: boolean; onClose: () => void }) {
   const { t } = useI18n();
   const toast = useToast();
   const { changeProtection } = useVault();
@@ -98,7 +98,7 @@ function ProtectSheet({ open, onClose }: { open: boolean; onClose: () => void })
     setBusy(true);
     setError(null);
     try {
-      await changeProtection("passkey");
+      await changeProtection(kind);
       toast(t("settings.protect.done"));
       onClose();
     } catch (caught) {
@@ -110,7 +110,7 @@ function ProtectSheet({ open, onClose }: { open: boolean; onClose: () => void })
 
   return (
     <Sheet open={open} onClose={onClose} title={t("settings.protect.title")}>
-      <p>{t("settings.protect.description")}</p>
+      <p>{t(kind === "passkey" ? "settings.protect.description" : deviceHint())}</p>
       <ErrorText>{error && t(error)}</ErrorText>
       <Button fullWidth disabled={busy} data-testid="protect-confirm" onClick={() => void protect()}>
         {t("settings.protect.action")}
@@ -128,11 +128,14 @@ export function SettingsScreen() {
   const [lockOpen, setLockOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [protectOpen, setProtectOpen] = useState(false);
-  const [canUsePasskey, setCanUsePasskey] = useState(false);
+  /** The protection offered to accounts without a lock, if any. */
+  const [upgrade, setUpgrade] = useState<ProtectionKind | null>(null);
 
   useEffect(() => {
     if (protection !== "browser") return;
-    void platform.availableProtections().then((kinds) => setCanUsePasskey(kinds.includes("passkey")));
+    void platform
+      .availableProtections()
+      .then((kinds) => setUpgrade(kinds.find((kind) => kind === "device" || kind === "passkey") ?? null));
   }, [protection]);
 
   return (
@@ -145,11 +148,11 @@ export function SettingsScreen() {
 
       <h2 className="section-title">{t("settings.security")}</h2>
       <List>
-        {protection === "browser" && canUsePasskey && (
+        {protection === "browser" && upgrade && (
           <ListButton
             icon="lock"
             label={t("settings.protect.title")}
-            description={t("settings.protect.hint")}
+            description={t(isDesktop(platform.name) ? "settings.protect.hintDesktop" : "settings.protect.hint")}
             trailing={<Icon name="chevron_right" />}
             testId="protect-open"
             onClick={() => setProtectOpen(true)}
@@ -193,7 +196,7 @@ export function SettingsScreen() {
         </List>
       </Sheet>
       <ResetSheet open={resetOpen} onClose={() => setResetOpen(false)} />
-      <ProtectSheet open={protectOpen} onClose={() => setProtectOpen(false)} />
+      {upgrade && <ProtectSheet kind={upgrade} open={protectOpen} onClose={() => setProtectOpen(false)} />}
     </Page>
   );
 }

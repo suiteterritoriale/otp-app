@@ -3,10 +3,18 @@ import type { JweRecipient, RecipientWrapper } from "../core/jwe";
 /**
  * How the vault key is protected:
  * - device: platform key store, unlocked by biometrics or the device passcode
+ *   (mobile, macOS, Windows)
  * - passkey: WebAuthn passkey with the PRF extension (web)
- * - browser: non-extractable key kept by the browser, no user verification (web)
+ * - browser: key kept without user verification: by the browser (web) or by
+ *   the OS keyring (desktop)
  */
 export type ProtectionKind = "device" | "passkey" | "browser";
+
+export type PlatformName = "web" | "android" | "ios" | "macos" | "windows" | "linux";
+
+export function isDesktop(name: PlatformName): boolean {
+  return name === "macos" || name === "windows" || name === "linux";
+}
 
 export interface KeyStore {
   readonly kind: ProtectionKind;
@@ -19,7 +27,7 @@ export interface KeyStore {
 }
 
 export interface Platform {
-  readonly name: "web" | "android" | "ios";
+  readonly name: PlatformName;
   /** Protection kinds usable on this device, strongest first. */
   availableProtections(): Promise<ProtectionKind[]>;
   keyStore(kind: ProtectionKind): KeyStore;
@@ -44,6 +52,8 @@ export interface Platform {
   saveFile(filename: string, content: string, mimeType: string): Promise<boolean>;
   /** Notifies screen recording or mirroring state changes (iOS). */
   onScreenCaptureChange(listener: (captured: boolean) => void): () => void;
+  /** Calls `listener` when the session locks or the computer sleeps (desktop). */
+  onLockRequest(listener: () => void): () => void;
 }
 
 export class VaultConflictError extends Error {}

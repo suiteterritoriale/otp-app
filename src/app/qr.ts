@@ -11,7 +11,11 @@ prepareZXingModule({
   },
 });
 
-/** Returns the text of every QR code found in the image. */
+/**
+ * Returns the text of every QR code found in the image. A file (Blob) is
+ * decoded by zxing-cpp inside WebAssembly (PNG, JPEG, GIF, BMP), never by the
+ * browser's image decoders: do not draw untrusted files on a canvas first.
+ */
 export async function readQrCodes(input: Blob | ImageData): Promise<string[]> {
   const results = await readBarcodes(input, {
     formats: ["QRCode"],
