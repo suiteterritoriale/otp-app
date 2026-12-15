@@ -59,7 +59,7 @@ foreground), the iOS App Store icon and the splash screens from it, using
 
 ## Hot reload
 
-Set `MOBILE_DEV_SERVER_URL=http://<your machine>:8950` before
+Set `MOBILE_DEV_SERVER_URL=http://<your machine>:8919` before
 `make mobile-build`, run `make dev`, and the app loads the Vite dev server.
 Debug Android builds get the INTERNET permission and cleartext traffic from
 `android/app/src/debug/AndroidManifest.xml` for this purpose.

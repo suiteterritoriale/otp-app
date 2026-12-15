@@ -76,7 +76,7 @@ $ docker compose version
 
 ```shellscript
 $ make bootstrap   # install dependencies from the lockfile
-$ make dev         # http://localhost:8950
+$ make dev         # http://localhost:8919
 ```
 
 Run `make help` to list every command.

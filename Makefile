@@ -23,7 +23,7 @@ update-deps: ## Resolve dependencies again (respects the 7 day cooldown in .npmr
 
 ## -- Development
 
-dev: ## Start the web app with hot reload on http://localhost:8950
+dev: ## Start the web app with hot reload on http://localhost:8919
 	@$(COMPOSE) up --build dev
 .PHONY: dev
 
