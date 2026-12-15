@@ -63,7 +63,7 @@ export async function startApp({ url, build = true, port = 8960 } = {}) {
     await waitForHttp(baseUrl);
   } catch (error) {
     server.kill();
-    throw new Error(`${error.message}\n${errors}`);
+    throw new Error(`${error.message}\n${errors}`, { cause: error });
   }
   return { baseUrl, stop: () => server.kill() };
 }

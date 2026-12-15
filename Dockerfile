@@ -1,6 +1,6 @@
 # ---- Node toolchain (development and CI) ------------------------------------
-# Same base image as suiteterritoriale/messages, pinned by digest.
-FROM node:24.22.1-slim@sha256:1681862882da07ee5476fee047bcf34138833f1df42633bb25bcb0f438d5bf3d AS dev
+# Node.js active LTS, pinned by digest.
+FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS dev
 
 ENV npm_config_cache=/tmp/npm-cache
 
@@ -26,7 +26,7 @@ COPY --chown=${DOCKER_USER} . ./
 RUN npm run build
 
 # ---- Static server binaries, checksum verified ----------------------------------
-FROM alpine:3.21@sha256:48b0309ca019d89d40f670aa1bc06e426dc0931948452e8491e3d65087abc07d AS tools-download
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS tools-download
 ARG TARGETARCH
 
 ARG CADDY_VERSION=2.11.9
@@ -60,7 +60,7 @@ RUN wget -qO /usr/bin/lprobe "https://github.com/fivexl/lprobe/releases/download
     && chmod +x /usr/bin/lprobe
 
 # ---- Production image: Caddy serving dist/ ---------------------------------------
-FROM gcr.io/distroless/static-debian13:nonroot@sha256:516757106de35205efb70b91ba03f6f1298424a0678c603255cf2852a7000087 AS production
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 AS production
 
 COPY --from=tools-download /usr/bin/caddy /usr/bin/caddy
 COPY --from=tools-download /usr/bin/lprobe /usr/bin/lprobe

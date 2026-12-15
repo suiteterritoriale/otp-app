@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.22.1
+          node-version: 26.14.0
       - run: npm ci
       - run: npm audit --audit-level=low
       - run: npm run lint
@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.22.1
+          node-version: 26.14.0
       - run: npm ci
       # Headless Chrome preinstalled on the runner, virtual passkey authenticator.
       - run: node scripts/e2e.mjs
@@ -66,7 +66,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.22.1
+          node-version: 26.14.0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -75,6 +75,13 @@ jobs:
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - run: npm ci
       - run: npm run mobile:build
+      # Maven Central rate limits GitHub runners (HTTP 429). Cached artifacts
+      # are still checked against verification-metadata.xml.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: gradle-${{ hashFiles('android/**/*.gradle', 'android/gradle/verification-metadata.xml', 'android/gradle/wrapper/gradle-wrapper.properties', 'package-lock.json') }}
+          restore-keys: gradle-
       # Unsigned release build: exercises minification and the release guards
       # in android/app/build.gradle. Gradle checks every downloaded artifact
       # against android/gradle/verification-metadata.xml.
