@@ -24,7 +24,7 @@
     "@capacitor/core": "9.1.1",
     "@capacitor/ios": "9.1.1",
     "@fontsource/material-icons": "5.2.5",
-    "@fontsource/material-icons-outlined": "5.2.5",
+    "@fontsource/material-icons-outlined": "5.3.1",
     "@gouvfr-lasuite/ui-components": "2.0.1",
     "@tanstack/react-query": "5.108.6",
     "@tanstack/react-router": "1.171.0",
