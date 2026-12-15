@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LST Auth</string>
+    <string name="title_activity_main">LST Auth</string>
+    <string name="package_name">fr.gouv.anct.suite.totp</string>
+    <string name="custom_url_scheme">fr.gouv.anct.suite.totp</string>
+</resources>

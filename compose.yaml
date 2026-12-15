@@ -1,0 +1,40 @@
+services:
+  node:
+    build:
+      context: .
+      target: dev
+      args:
+        DOCKER_USER: ${DOCKER_UID:-1000}
+    user: "${DOCKER_UID:-1000}:0"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'grep -q ":x:$$(id -u):" /etc/passwd || echo "builder:x:$$(id -u):0::/tmp:/bin/sh" >> /etc/passwd; exec "$$@"'
+      - --
+    environment:
+      HOME: /tmp
+      MOBILE_DEV_SERVER_URL: ${MOBILE_DEV_SERVER_URL:-}
+    # node_modules stays in the bind mount: Gradle and Xcode read the
+    # Capacitor sources from it on the host.
+    volumes:
+      - .:/app
+    working_dir: /app
+
+  dev:
+    extends: node
+    command: npx vite --host 0.0.0.0 --port 8950
+    ports:
+      - "8950:8950"
+
+  # The production image: Caddy serving the web build, as deployed.
+  web:
+    build:
+      context: .
+      target: production
+    ports:
+      - "8952:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

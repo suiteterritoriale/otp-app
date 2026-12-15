@@ -1,0 +1,844 @@
+/* Layout and components following the La Suite territoriale mobile apps
+   (Messages): bordered buttons with labels, centered logo, large page title,
+   flat lists, a bottom action bar and bottom sheets. */
+
+:root {
+  --app-max-width: 40rem;
+  --app-side: calc(env(safe-area-inset-left, 0px) + 1rem);
+  --app-side-right: calc(env(safe-area-inset-right, 0px) + 1rem);
+  --app-radius: 0.5rem;
+  --app-border: var(--c--contextuals--border--semantic--neutral--tertiary);
+  --app-text: var(--c--contextuals--content--semantic--neutral--primary);
+  --app-muted: var(--c--contextuals--content--semantic--neutral--secondary);
+  --app-faint: var(--c--contextuals--content--semantic--neutral--tertiary);
+  --app-brand: var(--c--contextuals--content--semantic--brand--primary);
+  --app-danger: var(--c--contextuals--content--semantic--error--primary);
+  --app-surface: var(--c--contextuals--background--surface--primary);
+  --app-hover: var(--c--contextuals--background--semantic--neutral--tertiary);
+  --app-mono: ui-monospace, "SF Mono", "Roboto Mono", monospace;
+}
+
+/* Base icon rule from "@gouvfr-lasuite/ui-components/fonts/material-icons",
+   which main.tsx replaces with file-based fonts. Outlined is the default,
+   the ui-kit switches to "Material Icons" with .icon--filled. */
+.material-icons {
+  font-family: "Material Icons Outlined";
+  font-weight: 400;
+  font-style: normal;
+  font-size: 24px;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "liga";
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-family: var(--c--globals--font--families--base), system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---- Top bar ------------------------------------------------------------ */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) var(--app-side-right) 0.5rem var(--app-side);
+  background: var(--app-surface);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.brand-logo {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.brand-name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2845c1;
+  white-space: nowrap;
+}
+
+/* Dark mode is off for now (DARK_MODE in main.tsx); kept for when it returns. */
+.cunningham-theme--anct-dark .brand-name {
+  color: var(--app-brand);
+}
+
+/* ---- Buttons with icon and visible label ------------------------------- */
+
+.labeled-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem 0 0.625rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.labeled-button:hover {
+  background: var(--app-hover);
+}
+
+.labeled-button--primary {
+  border-color: transparent;
+  background: var(--c--contextuals--background--semantic--brand--primary);
+  color: var(--c--contextuals--content--semantic--brand--on-brand);
+}
+
+.labeled-button--primary:hover {
+  background: var(--c--contextuals--background--semantic--brand--primary-hover);
+}
+
+.labeled-button [class^="material-icons"] {
+  font-size: 1.5rem;
+  color: inherit;
+}
+
+.labeled-button:focus-visible,
+.list-item:focus-visible,
+.account-row:focus-visible,
+.account-more:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}
+
+/* ---- Page --------------------------------------------------------------- */
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--app-max-width);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0.5rem var(--app-side-right) calc(env(safe-area-inset-bottom, 0px) + 6rem) var(--app-side);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.page--no-actions {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+}
+
+.page-title {
+  margin: 0.25rem 0 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.page-subtitle {
+  color: var(--app-muted);
+}
+
+.section-title {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-muted);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.error-text {
+  color: var(--app-danger);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* ---- Big call to action -------------------------------------------------- */
+
+.big-action {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 6rem;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--c--contextuals--background--semantic--brand--primary);
+  color: var(--c--contextuals--content--semantic--brand--on-brand);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(40, 69, 193, 0.25);
+}
+
+.big-action:hover {
+  background: var(--c--contextuals--background--semantic--brand--primary-hover);
+}
+
+.big-action:focus-visible {
+  outline: 3px solid var(--app-brand);
+  outline-offset: 3px;
+}
+
+.big-action [class^="material-icons"] {
+  flex: none;
+  font-size: 3rem;
+  color: inherit;
+}
+
+.big-action-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.big-action-label {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.big-action-description {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+/* ---- Bottom action bar ------------------------------------------------- */
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem var(--app-side-right) calc(env(safe-area-inset-bottom, 0px) + 0.75rem) var(--app-side);
+  background: var(--app-surface);
+  border-top: 1px solid var(--app-border);
+}
+
+.bottom-bar .labeled-button {
+  flex: 1;
+  max-width: 19rem;
+  min-height: 3.25rem;
+  box-shadow: none;
+}
+
+/* ---- Centered screens (setup, unlock) ------------------------------- */
+
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+  padding-top: 2rem;
+}
+
+.hero-logo {
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.hero-lead {
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.text-link {
+  align-self: center;
+  margin-top: 1.5rem;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--app-muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- Lists ----------------------------------------------------------------- */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.25rem;
+  box-sizing: border-box;
+  padding: 0.625rem 0.5rem;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: none;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 1.05rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.list-item:hover {
+  background: var(--app-hover);
+}
+
+.list-item[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.list-item--danger {
+  color: var(--app-danger);
+}
+
+.list-item-icon {
+  flex: none;
+  color: var(--app-muted);
+}
+
+.list-item [class^="material-icons"],
+.sheet-close [class^="material-icons"],
+.account-more [class^="material-icons"] {
+  font-size: 1.5rem;
+}
+
+.list-item--danger .list-item-icon {
+  color: inherit;
+}
+
+.list-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-item-description {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--app-muted);
+}
+
+.list-item-trailing {
+  flex: none;
+  color: var(--app-muted);
+}
+
+/* ---- Accounts --------------------------------------------------------- */
+
+.account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--app-radius);
+}
+
+.account:hover {
+  background: var(--app-hover);
+}
+
+.account-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 0.25rem 0.75rem 0.5rem;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-row--static {
+  cursor: default;
+}
+
+.account:has(.account-row--static):hover {
+  background: none;
+}
+
+.account-labels {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-issuer {
+  font-weight: 700;
+  font-size: 1.05rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-name {
+  color: var(--app-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-code {
+  font-family: var(--app-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--app-brand);
+  white-space: nowrap;
+}
+
+.account-code--short {
+  font-size: 1.95rem;
+}
+
+.account-code--expiring {
+  color: var(--app-danger);
+}
+
+.account-refresh {
+  flex: none;
+  color: var(--app-muted);
+}
+
+.account-more {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--app-radius);
+  color: var(--app-muted);
+  text-decoration: none;
+}
+
+/* Thin bar under each account: time left for the code, and row separator. */
+.code-progress {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--app-border);
+  overflow: hidden;
+}
+
+.code-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--app-brand);
+  opacity: 0.55;
+}
+
+.code-progress--expiring .code-progress-fill {
+  background: var(--app-danger);
+  opacity: 1;
+}
+
+/* Account detail */
+
+.account-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  text-align: center;
+}
+
+.account-hero .account-code {
+  font-size: 2.25rem;
+}
+
+.account-hero .page-title {
+  margin: 0;
+}
+
+.account-code-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem 0.75rem;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: none;
+  cursor: pointer;
+}
+
+.account-code-button:hover {
+  background: var(--app-hover);
+}
+
+.account-code-button:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}
+
+/* ---- Numbered steps ------------------------------------------------------ */
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.steps li {
+  counter-increment: step;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+.steps li::before {
+  content: counter(step);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--c--contextuals--background--semantic--brand--tertiary);
+  color: var(--app-brand);
+  font-weight: 700;
+}
+
+/* ---- Bottom sheet (native <dialog>) ---------------------------------- */
+
+.sheet {
+  width: 100%;
+  max-width: var(--app-max-width);
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-bottom: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--app-surface);
+  color: var(--app-text);
+  text-align: left;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+}
+
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem var(--app-side-right) calc(env(safe-area-inset-bottom, 0px) + 1.5rem) var(--app-side);
+}
+
+.sheet-body:focus {
+  outline: none;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.sheet-header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.sheet-close {
+  display: flex;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: none;
+  color: var(--app-muted);
+  padding: 0.25rem;
+  cursor: pointer;
+}
+
+.secret-toggle {
+  display: flex;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: none;
+  color: var(--app-muted);
+  cursor: pointer;
+}
+
+.secret-toggle:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}
+
+.sheet-close:focus {
+  outline: none;
+}
+
+.sheet-close:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}
+
+@media (min-width: 48rem) {
+  .sheet {
+    margin: auto;
+    border-bottom: 1px solid var(--app-border);
+    border-radius: 1.25rem;
+    max-width: 32rem;
+  }
+}
+
+/* ---- Misc ------------------------------------------------------------------ */
+
+.scanner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #000;
+}
+
+.scanner video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scanner-frame {
+  position: absolute;
+  inset: 15%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 1rem;
+  pointer-events: none;
+}
+
+.qr-image {
+  display: block;
+  width: min(100%, 18rem);
+  margin: 0 auto;
+  background: #fff;
+  padding: 1rem;
+  box-sizing: border-box;
+  border-radius: 1rem;
+  border: 1px solid var(--app-border);
+  image-rendering: pixelated;
+}
+
+.backup-code {
+  padding: 1rem;
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius);
+  font-family: var(--app-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  user-select: all;
+}
+
+.backup-code-group {
+  display: inline-block;
+  margin: 0 0.3em;
+  white-space: nowrap;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  color: var(--app-muted);
+}
+
+.details dd {
+  margin: 0;
+  color: var(--app-text);
+}
+
+.capture-shield {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--app-muted);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem);
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--app-radius);
+  background: var(--c--contextuals--background--semantic--neutral--primary);
+  color: var(--c--contextuals--content--semantic--neutral--on-neutral);
+  max-width: calc(100% - 2rem);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 26rem) {
+  .account-row {
+    gap: 0.625rem;
+  }
+
+  .account-code {
+    font-size: 1.3rem;
+  }
+
+  .account-code--short {
+    font-size: 1.7rem;
+  }
+}
+
+/* ---- Wide screens (browser, desktop app maximized) ---------------------
+   The app keeps its phone layout in a centered card with its own scroll, so
+   the screens, buttons and wording stay exactly the same everywhere. Not for
+   the native apps: an iPad keeps the plain centered column. */
+
+@media (min-width: 48rem) and (min-height: 36rem) {
+  html:not(.native) body {
+    background: var(--c--globals--colors--gray-050, #ecf1f7);
+  }
+
+  html:not(.native) .app {
+    width: 28rem;
+    height: calc(100vh - 4rem);
+    height: calc(100dvh - 4rem);
+    max-height: 56rem;
+    min-height: 0;
+    /* Centered both ways: 2rem margins, more when the window is taller. */
+    margin: max(2rem, calc((100dvh - 56rem) / 2)) auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--app-border);
+    border-radius: 1.5rem;
+    background: var(--app-surface);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.04),
+      0 12px 40px rgba(0, 0, 0, 0.08);
+  }
+
+  html:not(.native) .bottom-bar {
+    position: sticky;
+  }
+
+  html:not(.native) .sheet {
+    max-width: 28rem;
+  }
+
+  html:not(.native) .page {
+    padding-bottom: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .code-progress-fill {
+    transition: width 1s linear;
+  }
+}

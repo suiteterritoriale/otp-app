@@ -1,0 +1,88 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+android {
+    namespace = "fr.gouv.anct.suite.totp"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "fr.gouv.anct.suite.totp"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "0.1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            debuggable false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    dependenciesInfo {
+        // No dependency metadata blob signed with a Google key: keeps the APK
+        // reproducible and verifiable by F-Droid.
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+// ---- Release guards ------------------------------------------------------------
+// A release build must not ship development settings: a dev server URL
+// (the app would load remote code), cleartext traffic, a debuggable WebView,
+// or the INTERNET permission (the app is offline by design).
+
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst {
+        def configFile = file('src/main/assets/capacitor.config.json')
+        if (!configFile.exists()) {
+            throw new GradleException("capacitor.config.json missing: run `make mobile-build` first.")
+        }
+        def config = new JsonSlurper().parse(configFile)
+        if (config.server?.url) {
+            throw new GradleException("capacitor.config.json has a dev server.url: unset MOBILE_DEV_SERVER_URL and run `make mobile-build`.")
+        }
+        if (config.server?.cleartext) {
+            throw new GradleException("capacitor.config.json allows cleartext traffic.")
+        }
+        if (config.android?.webContentsDebuggingEnabled) {
+            throw new GradleException("capacitor.config.json enables WebView debugging.")
+        }
+    }
+}
+
+tasks.matching { it.name == 'processReleaseMainManifest' }.configureEach { task ->
+    doLast {
+        task.outputs.files.asFileTree.matching { include '**/AndroidManifest.xml' }.each { manifest ->
+            if (manifest.text.contains('android.permission.INTERNET')) {
+                throw new GradleException("The release manifest requests the INTERNET permission: ${manifest}")
+            }
+        }
+    }
+}

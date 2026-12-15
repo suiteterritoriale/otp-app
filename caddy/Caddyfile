@@ -1,0 +1,41 @@
+# Serves the static web build. TLS is expected to be terminated by a reverse
+# proxy or load balancer in front of this container.
+{
+	auto_https off
+	admin off
+}
+
+:{$PORT} {
+	root * /app
+
+	# Keep the Content-Security-Policy in sync with CONTENT_SECURITY_POLICY in
+	# vite.config.ts. The header adds frame-ancestors, which the <meta> CSP in
+	# index.html cannot carry.
+	header {
+		-Server
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
+	}
+
+	route {
+		# Health check
+		respond /__lbheartbeat__ 200
+
+		# Vite fingerprints everything under /assets: cache it forever.
+		@immutable path /assets/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+		# index.html and other non-fingerprinted files revalidate on every load
+		# so a deploy is picked up immediately.
+		@revalidate not path /assets/*
+		header @revalidate Cache-Control "no-cache"
+
+		# The app uses hash routing: no SPA fallback, unknown paths are 404.
+		file_server
+	}
+}
