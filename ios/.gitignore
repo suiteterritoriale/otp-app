@@ -4,6 +4,9 @@ App/output
 App/App/public
 DerivedData
 xcuserdata
+# Schemes stay per developer: their Run arguments and environment are local
+# settings.
+App/App.xcodeproj/xcshareddata/xcschemes
 
 # Cordova plugins for Capacitor
 capacitor-cordova-ios-plugins
@@ -11,3 +14,4 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+App/App/Identity.xcconfig

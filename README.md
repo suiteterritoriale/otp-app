@@ -104,7 +104,7 @@ The Android and iOS apps are the same web app in a [Capacitor](https://capacitor
 * **Android**: Android Studio with SDK 37 and JDK 21. `make mobile-android` builds the web bundle and opens the project; `make mobile-android-debug` builds a debug APK.
 * **iOS** (macOS): Xcode with the iOS 16+ SDK. `make mobile-ios` builds the web bundle and opens Xcode.
 
-Before a store release, `make release-check` fails if the build carries development settings. Details in [docs/mobile.md](docs/mobile.md).
+The application ID, the name and the Apple team come from a `.env` file (see `.env.example`): the repository holds no publisher's identifiers. Before a store release, `make release-check` fails if the build carries development settings. Details in [docs/mobile.md](docs/mobile.md).
 
 ### Recover a backup without the app
 

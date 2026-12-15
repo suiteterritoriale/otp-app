@@ -5,9 +5,28 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // check-release-config script and a gradle guard refuse it.
 const devServerUrl = process.env.MOBILE_DEV_SERVER_URL;
 
+// Identity of the app on the stores, set by whoever publishes it (see
+// .env.example): an open source project ships no publisher's identifiers.
+// `cap sync` writes them into capacitor.config.json, which the Android build
+// reads; scripts/ios-config.mjs turns them into an xcconfig for Xcode. The
+// com.example default is refused by Google Play, so a build with it cannot be
+// published by mistake.
+const appId = process.env.MOBILE_APP_ID || "com.example.totp";
+const appName = process.env.MOBILE_APP_NAME || "LST Auth";
+
+// Valid both as an Android application ID and an iOS bundle ID.
+if (!/^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+$/.test(appId)) {
+  throw new Error(`MOBILE_APP_ID is not a valid application ID: ${appId}`);
+}
+// Written as is into an Android string resource and an xcconfig: no character
+// either format would interpret. 30 characters is the store title limit.
+if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,29}$/u.test(appName)) {
+  throw new Error(`MOBILE_APP_NAME must be 1 to 30 letters, digits, spaces, dots, dashes or underscores: ${appName}`);
+}
+
 const config: CapacitorConfig = {
-  appId: process.env.MOBILE_APP_ID || "fr.gouv.anct.suite.totp",
-  appName: process.env.MOBILE_APP_NAME || "LST Auth",
+  appId,
+  appName,
   webDir: "dist",
   loggingBehavior: "none",
   server: {

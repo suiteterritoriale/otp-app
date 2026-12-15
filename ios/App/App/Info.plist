@@ -18,8 +18,9 @@
 	<string>Face ID déverrouille vos comptes.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>La caméra sert uniquement à scanner les QR codes de vos comptes.</string>
+	<!-- APP_DISPLAY_NAME and the bundle ID come from Identity.xcconfig. -->
 	<key>CFBundleDisplayName</key>
-        <string>LST Auth</string>
+	<string>$(APP_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

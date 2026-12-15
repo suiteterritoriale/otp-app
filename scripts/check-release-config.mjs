@@ -33,6 +33,19 @@ for (const path of ["android/app/src/main/assets/capacitor.config.json", "ios/Ap
   }
 }
 
+// Identity.xcconfig is written from the iOS capacitor.config.json: a stale one
+// would archive under another bundle ID than the one synced.
+const iosConfigPath = "ios/App/App/capacitor.config.json";
+const xcconfigPath = "ios/App/App/Identity.xcconfig";
+if (!existsSync(xcconfigPath)) {
+  errors.push(`${xcconfigPath} is missing: run make mobile-build`);
+} else if (existsSync(iosConfigPath)) {
+  const { appId } = JSON.parse(readFileSync(iosConfigPath, "utf8"));
+  if (!readFileSync(xcconfigPath, "utf8").includes(`PRODUCT_BUNDLE_IDENTIFIER = ${appId}\n`)) {
+    errors.push(`${xcconfigPath} does not match ${iosConfigPath}: run make mobile-build`);
+  }
+}
+
 const manifest = readFileSync("android/app/src/main/AndroidManifest.xml", "utf8");
 for (const forbidden of ["android.permission.INTERNET", 'android:allowBackup="true"', 'usesCleartextTraffic="true"']) {
   if (manifest.includes(forbidden)) errors.push(`AndroidManifest.xml contains ${forbidden}`);

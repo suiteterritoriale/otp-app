@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Capacitor CLI usage metrics: off (see compose.yaml).
+  CAP_TELEMETRY_DISABLED: "1"
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -28,8 +32,7 @@ jobs:
       - run: npm run ts:check
       # Unit tests, failing below 100% coverage of src/core.
       - run: npm run test:coverage
-      - run: npm run build
-      - run: npx cap sync
+      - run: npm run mobile:build
       - run: npm run release:check
 
   e2e:

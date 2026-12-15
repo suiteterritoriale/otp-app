@@ -16,7 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "mobile:build": "npm run build && cap sync",
+    "mobile:build": "npm run build && cap sync && node scripts/ios-config.mjs",
     "release:check": "node scripts/check-release-config.mjs"
   },
   "dependencies": {

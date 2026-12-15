@@ -9,26 +9,72 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Identity of the app (MOBILE_APP_ID, MOBILE_APP_NAME, see .env.example), read
+// from the config `cap sync` writes: the native build cannot drift from it.
+def capacitorConfigFile = file('src/main/assets/capacitor.config.json')
+if (!capacitorConfigFile.exists()) {
+    throw new GradleException("capacitor.config.json missing: run `make mobile-build` first.")
+}
+def capacitorConfig = new JsonSlurper().parse(capacitorConfigFile)
+
+// Release signing: credentials come from android/keystore.properties (git
+// ignored, see keystore.properties.example). Without it the release build is
+// unsigned, as in CI.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+    def missing = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].findAll { !keystoreProperties[it] }
+    if (missing) {
+        throw new GradleException("keystore.properties lacks: ${missing.join(', ')}")
+    }
+}
+
 android {
+    // Java package of the sources, not the application ID.
     namespace = "fr.gouv.anct.suite.totp"
+    buildFeatures {
+        // Off by default since AGP 9: the app name is a generated resource.
+        resValues = true
+    }
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "fr.gouv.anct.suite.totp"
-        minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "0.1.0"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        aaptOptions {
-             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
-             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
-            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        applicationId = capacitorConfig.appId
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // capacitor.config.ts restricts appName to characters that need no
+        // escaping in a string resource.
+        resValue "string", "app_name", capacitorConfig.appName
+        resValue "string", "title_activity_main", capacitorConfig.appName
+        resValue "string", "package_name", capacitorConfig.appId
+        resValue "string", "custom_url_scheme", capacitorConfig.appId
+    }
+    androidResources {
+        // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+        // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                // Relative to android/, like keystore.properties itself.
+                storeFile = rootProject.file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+            }
         }
     }
     buildTypes {
         release {
-            minifyEnabled true
-            debuggable false
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.release
+            }
+            minifyEnabled = true
+            debuggable = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -60,18 +106,13 @@ apply from: 'capacitor.build.gradle'
 
 tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
     doFirst {
-        def configFile = file('src/main/assets/capacitor.config.json')
-        if (!configFile.exists()) {
-            throw new GradleException("capacitor.config.json missing: run `make mobile-build` first.")
-        }
-        def config = new JsonSlurper().parse(configFile)
-        if (config.server?.url) {
+        if (capacitorConfig.server?.url) {
             throw new GradleException("capacitor.config.json has a dev server.url: unset MOBILE_DEV_SERVER_URL and run `make mobile-build`.")
         }
-        if (config.server?.cleartext) {
+        if (capacitorConfig.server?.cleartext) {
             throw new GradleException("capacitor.config.json allows cleartext traffic.")
         }
-        if (config.android?.webContentsDebuggingEnabled) {
+        if (capacitorConfig.android?.webContentsDebuggingEnabled) {
             throw new GradleException("capacitor.config.json enables WebView debugging.")
         }
     }

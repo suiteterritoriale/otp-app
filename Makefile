@@ -88,9 +88,14 @@ mobile-android-debug: mobile-build ## Build a debug APK (host Gradle)
 	@cd android && ./gradlew assembleDebug
 .PHONY: mobile-android-debug
 
-mobile-android-release: mobile-build release-check ## Build a release bundle (host Gradle, signing configured separately)
+mobile-android-release: android-keystore-check mobile-build release-check ## Build a signed release bundle for Google Play (host Gradle, needs android/keystore.properties)
 	@cd android && ./gradlew bundleRelease
+	@echo "Signed bundle: android/app/build/outputs/bundle/release/app-release.aab"
 .PHONY: mobile-android-release
+
+android-keystore-check:
+	@test -f android/keystore.properties || { echo "android/keystore.properties is missing: see docs/mobile.md, Android signing."; exit 1; }
+.PHONY: android-keystore-check
 
 android-verification-metadata: mobile-build ## Record the checksums of new Gradle dependencies, after an update (host Gradle)
 	@cd android && ./gradlew --refresh-dependencies --write-verification-metadata sha256 \

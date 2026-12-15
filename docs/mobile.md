@@ -19,6 +19,31 @@ native code is limited to what the web cannot do safely:
 * **iOS**: Xcode with the iOS 16+ SDK, Swift Package Manager (no CocoaPods).
   The device must have a passcode.
 
+## App identity
+
+The repository holds no publisher's identifiers: whoever publishes the app
+sets them in a `.env` file (git ignored, template in `.env.example`), read by
+`make mobile-build`:
+
+| Variable | Used for | Default |
+| --- | --- | --- |
+| `MOBILE_APP_ID` | Android application ID, iOS bundle ID | `com.example.totp`, refused by Google Play |
+| `MOBILE_APP_NAME` | Name under the launcher icon | `LST Auth` |
+| `MOBILE_IOS_TEAM_ID` | Apple team that signs the iOS app | none: simulator only |
+
+`capacitor.config.ts` validates the ID and the name, and `cap sync` writes them
+into `capacitor.config.json`. `android/app/build.gradle` reads the application
+ID and the name from it. For Xcode, `scripts/ios-config.mjs` writes
+`ios/App/App/Identity.xcconfig` (git ignored), the base configuration of the
+App target. Do not pick the team in Xcode's Signing & Capabilities tab: Xcode
+would write it into `project.pbxproj`, where it overrides the xcconfig and
+would be committed.
+
+The Java package (`fr.gouv.anct.suite.totp`, `namespace` in
+`build.gradle`) is only the package of the sources, and the `typ` of vaults and
+backups (see [vault-format.md](vault-format.md)) is a file format identifier:
+neither depends on the application ID, nor must change with it.
+
 ## Build
 
 ```shellscript
@@ -29,7 +54,13 @@ make mobile-ios            # then run the App scheme from Xcode
 ```
 
 `make mobile-build` regenerates the files `cap sync` owns (synced web assets,
-`capacitor.config.json`). Run it after every checkout or web change.
+`capacitor.config.json`) and `Identity.xcconfig`. Run it after every checkout,
+web change or change of `.env`: Gradle refuses to run without
+`capacitor.config.json`.
+
+The Capacitor CLI telemetry is turned off by `CAP_TELEMETRY_DISABLED`, set in
+`compose.yaml` and in CI. When running `npx cap` on the host, run
+`npx cap telemetry off` once, or export that variable.
 
 ## Android supply chain
 
@@ -71,8 +102,8 @@ Three guards enforce it:
 
 1. `make release-check` (`scripts/check-release-config.mjs`): CSP present in
    `dist/index.html`, no inline script, no `server.url`, no cleartext, WebView
-   debugging off, native HTTP bridges off, nothing forbidden in the Android
-   manifest.
+   debugging off, native HTTP bridges off, `Identity.xcconfig` in step with the
+   synced config, nothing forbidden in the Android manifest.
 2. `android/app/build.gradle`, `preReleaseBuild`: refuses a
    `capacitor.config.json` with a dev server, cleartext or WebView debugging.
 3. `android/app/build.gradle`, `processReleaseMainManifest`: refuses a merged
@@ -80,6 +111,26 @@ Three guards enforce it:
 
 iOS has no equivalent of guards 2 and 3: run `make release-check` before
 archiving.
+
+## Android signing
+
+Google Play App Signing holds the app signing key; the keystore here only
+holds the upload key. Its credentials are read from
+`android/keystore.properties`, git ignored like every `*.jks` and
+`*.keystore` file:
+
+```shellscript
+cd android
+keytool -genkeypair -v -keystore upload.jks -alias upload \
+  -keyalg RSA -keysize 4096 -validity 10000
+cp keystore.properties.example keystore.properties   # then fill in the passwords
+cd .. && make mobile-android-release                 # android/app/build/outputs/bundle/release/app-release.aab
+```
+
+`make mobile-android-release` refuses to run without `keystore.properties`.
+Without it Gradle still builds an unsigned release, as CI does. Keep the
+keystore and its passwords in the team's secret store: a lost upload key can
+only be reset through a Google Play support request.
 
 ## Manual test checklist
 
