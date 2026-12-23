@@ -53,6 +53,9 @@
   "overrides": {
     "tar": "8.1.5",
     "figlet": "1.13.0",
-    "plist": "5.2.2"
+    "plist": "5.2.2",
+    "react-stately": "3.52.0",
+    "react-aria": "3.54.0",
+    "@internationalized/date": "3.12.4"
   }
 }
