@@ -55,6 +55,8 @@ describe("parseMigrationUri", () => {
     ["truncated", uriFromBytes(PAYLOAD.slice(0, 20))],
     ["invalid base64", "otpauth-migration://offline?data=A"],
     ["group wire type", uriFromBytes([0x0b])],
+    ["truncated varint", uriFromBytes([0x10, 0xff])],
+    ["varint too large", uriFromBytes([0x10, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f])],
     ["varint too long", uriFromBytes([0x10, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01])],
     ["oversized length", uriFromBytes([0x0a, 0xff, 0xff, 0x03])],
   ])("rejects %s", (_name, uri) => {
@@ -91,6 +93,11 @@ describe("parseMigrationUri", () => {
     const md5 = uriFromBytes([0x0a, 24, 0x0a, 20, ...SECRET, 0x20, 0x04]);
     expect(parseImportText(md5)).toMatchObject({ entries: [], invalid: 1 });
     expect(parseImportText("otpauth-migration://offline?data=A")).toMatchObject({ entries: [], invalid: 1 });
+  });
+
+  it("ignores payload fields with an unexpected wire type", () => {
+    const uri = uriFromBytes([0x08, 0x01, 0x1a, 0x00, 0x22, 0x00, 0x2a, 0x00]);
+    expect(parseMigrationUri(uri)).toEqual({ entries: [], invalid: 0, batchSize: 1, batchIndex: 0, batchId: 0 });
   });
 
   it("only throws MigrationUriError on arbitrary bytes", () => {
