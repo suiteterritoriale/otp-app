@@ -52,8 +52,8 @@ coverage: ## Run the unit tests, failing below 100% coverage of src/core
 	@$(NODE) npm run test:coverage
 .PHONY: coverage
 
-e2e: ## End-to-end tests in headless Chrome (host: needs Node and Chrome or Chromium)
-	@node scripts/e2e.mjs
+e2e: build ## End-to-end tests in headless Chrome (host: needs Node and Chrome or Chromium)
+	@node scripts/e2e.mjs --no-build
 .PHONY: e2e
 
 lint: ## Run ESLint
@@ -116,12 +116,16 @@ mobile-ios: mobile-build ## Open the Xcode project (host, macOS)
 
 ## -- Screenshots (host: needs Node and Chrome or Chromium, CHROME_PATH to override)
 
-screenshots: ## Regenerate the README screenshots (docs/screenshots, FR and EN)
-	@node scripts/screenshots.mjs
+# The container builds, the host only serves dist/ and drives the browser. The
+# publisher links of .env stay out of the committed README images.
+screenshots: export PRIVACY_POLICY_URL =
+screenshots: export LEGAL_NOTICE_URL =
+screenshots: build ## Regenerate the README screenshots (docs/screenshots, FR and EN)
+	@node scripts/screenshots.mjs --no-build
 .PHONY: screenshots
 
-screenshots-store: ## Generate App Store and Play screenshots in screenshots/ (FR and EN)
-	@node scripts/screenshots.mjs --store
+screenshots-store: build ## Generate App Store and Play screenshots in screenshots/ (FR and EN)
+	@node scripts/screenshots.mjs --no-build --store
 .PHONY: screenshots-store
 
 ## -- Tools

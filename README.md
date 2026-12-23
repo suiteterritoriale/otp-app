@@ -116,7 +116,7 @@ otpauth://totp/Example:alice?secret=...
 
 ### Screenshots 📸
 
-`scripts/screenshots.mjs` drives a headless Chrome or Chromium on the host (no dependency, `CHROME_PATH` to choose the binary). It builds and serves the app, creates a fresh vault with fictitious accounts and a frozen clock, and captures the same screens in French and English, so every run gives the same images.
+`scripts/screenshots.mjs` drives a headless Chrome or Chromium on the host (no dependency, `CHROME_PATH` to choose the binary). `make` builds the app in the container, then the script serves `dist/`, creates a fresh vault with fictitious accounts and a frozen clock, and captures the same screens in French and English, so every run gives the same images.
 
 ```shellscript
 $ make screenshots         # README images, docs/screenshots/{fr,en}/readme

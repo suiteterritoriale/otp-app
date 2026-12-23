@@ -5,8 +5,10 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -39,10 +41,47 @@ export async function waitForHttp(url, timeoutMs = 30000) {
   throw new Error(`Timed out waiting for ${url}`);
 }
 
+const CONTENT_TYPES = {
+  ".css": "text/css",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+};
+
 /**
- * Builds (unless `build` is false) and serves dist/ with vite preview, or
- * uses `url` when given. localhost, not 127.0.0.1: a secure context with a
- * stable origin, needed by WebAuthn.
+ * Serves dist/. Not `vite preview`: node_modules is installed in the Linux
+ * container and holds no native binding for a macOS host. The app uses hash
+ * routing, so unknown paths are 404.
+ */
+async function serveDist(port) {
+  const root = resolve("dist");
+  if (!existsSync(join(root, "index.html"))) throw new Error("dist/ is missing, run make build");
+  const server = createServer(async (request, response) => {
+    try {
+      const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+      const file = join(root, path === "/" ? "index.html" : path);
+      if (!file.startsWith(root + sep)) throw new Error("Outside of dist/");
+      const body = await readFile(file);
+      response.writeHead(200, { "Content-Type": CONTENT_TYPES[extname(file)] ?? "application/octet-stream" });
+      response.end(body);
+    } catch {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise((done, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", done);
+  });
+  return server;
+}
+
+/**
+ * Builds (unless `build` is false) and serves dist/, or uses `url` when given.
+ * localhost, not 127.0.0.1: a secure context with a stable origin, needed by
+ * WebAuthn.
  */
 export async function startApp({ url, build = true, port = 8960 } = {}) {
   if (url) return { baseUrl: url.replace(/\/$/, ""), stop() {} };
@@ -50,22 +89,14 @@ export async function startApp({ url, build = true, port = 8960 } = {}) {
     const result = spawnSync("npm", ["run", "build"], { stdio: "inherit" });
     if (result.status !== 0) process.exit(result.status ?? 1);
   }
-  // Vite's own entry point, not npx: kill() must reach the server process.
-  const server = spawn(
-    process.execPath,
-    ["node_modules/vite/bin/vite.js", "preview", "--port", String(port), "--strictPort", "--host", "127.0.0.1"],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
-  let errors = "";
-  server.stderr.on("data", (chunk) => (errors += chunk));
-  const baseUrl = `http://localhost:${port}`;
-  try {
-    await waitForHttp(baseUrl);
-  } catch (error) {
-    server.kill();
-    throw new Error(`${error.message}\n${errors}`, { cause: error });
-  }
-  return { baseUrl, stop: () => server.kill() };
+  const server = await serveDist(port);
+  return {
+    baseUrl: `http://localhost:${port}`,
+    stop() {
+      server.close();
+      server.closeAllConnections();
+    },
+  };
 }
 
 // ---- Minimal DevTools protocol client (flattened sessions) -----------------
