@@ -129,7 +129,7 @@ $ node scripts/screenshots.mjs --store --url https://auth.example.gouv.fr   # ag
 | `ios-6.9` | 1320 × 2868 | App Store, iPhone 6.9" |
 | `ios-6.5` | 1284 × 2778 | App Store, iPhone 6.5" |
 | `ios-6.1` | 1206 × 2622 | App Store, iPhone 6.1" |
-| `ipad-13` | 2064 × 2752 | App Store, iPad 13" |
+| `ipad-13` | 2064 × 2752 | App Store, iPad 13": not in `--store`, the app is iPhone only for now (`--profiles ipad-13`) |
 | `android-phone` | 1080 × 1920 | Google Play, phone |
 | `android-tablet` | 1800 × 3200 | Google Play, tablet |
 | `desktop` | 1280 × 800 | Browser or desktop window, on demand: `--profiles desktop` |

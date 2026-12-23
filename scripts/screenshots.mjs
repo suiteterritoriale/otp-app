@@ -33,7 +33,8 @@ const PROFILES = {
   "android-phone": { width: 360, height: 640, scale: 3, mobile: true, format: "jpeg" }, // 1080x1920
   "android-tablet": { width: 900, height: 1600, scale: 2, mobile: true, format: "jpeg" }, // 1800x3200
 };
-const STORE_PROFILES = ["ios-6.9", "ios-6.5", "ios-6.1", "ipad-13", "android-phone", "android-tablet"];
+// No ipad-13: the iOS app is iPhone only for now (TARGETED_DEVICE_FAMILY).
+const STORE_PROFILES = ["ios-6.9", "ios-6.5", "ios-6.1", "android-phone", "android-tablet"];
 
 // 2026-12-15 09:00:08 UTC: 22 seconds left on 30 second codes.
 const FROZEN_TIME = Date.UTC(2026, 11, 15, 9, 0, 8);
