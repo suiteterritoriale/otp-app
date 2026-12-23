@@ -58,10 +58,20 @@ const LINKS = [
   `otpauth://totp/Steam:carol?secret=${SECRET_BASE32}&issuer=Steam`,
 ].join("\\n");
 
-async function addLinks(page, baseUrl) {
+// Enough of a backup file for the app to ask for its code; it cannot be decrypted.
+const base64Url = (bytes) => Buffer.from(bytes).toString("base64url");
+const BACKUP_FILE = JSON.stringify({
+  protected: base64Url(JSON.stringify({ enc: "A256GCM", typ: "fr.gouv.anct.suite.totp.backup" })),
+  recipients: [{ header: { alg: "PBES2-HS512+A256KW" }, encrypted_key: base64Url(new Uint8Array(40)) }],
+  iv: base64Url(new Uint8Array(12)),
+  ciphertext: base64Url(new Uint8Array(16)),
+  tag: base64Url(new Uint8Array(16)),
+});
+
+async function addLinks(page, baseUrl, links = LINKS) {
   await page.navigate(`${baseUrl}/#/add/link`);
   await page.run(`
-    setValue(await until('[data-testid="link-input"]'), "${LINKS}");
+    setValue(await until('[data-testid="link-input"]'), "${links}");
     await wait(100);
     (await until('[data-testid="link-submit"]')).click();
     (await until('[data-testid="confirm-add"]')).click();
@@ -160,6 +170,43 @@ const scenarios = {
     await wait(2000);
     const after = await page.evaluate(`Boolean(document.querySelector('[data-testid="unlock"]'))`);
     check("locked after 6 minutes without input", after);
+  },
+
+  // iOS zooms into a focused field whose text is under 16px, and the app
+  // cannot zoom back out.
+  async "no text field makes iOS zoom"(cdp, baseUrl) {
+    const page = await openPage(cdp);
+    await page.navigate(`${baseUrl}/`);
+    await page.run(`(await until('[data-testid="setup-start"]')).click(); await until('[data-testid="add-account"]', 10000);`);
+    // The search field only shows up in a longer list.
+    const links = Array.from({ length: 12 }, (_, i) => `otpauth://totp/Example:user${i}?secret=${SECRET_BASE32}&issuer=Example`);
+    await addLinks(page, baseUrl, links.join("\\n"));
+    const screens = {
+      "account list": ["/", "", 1],
+      "account details": ["/", `(await until('.account-more')).click(); await until('.account-hero'); clickText("Rename");`, 2],
+      "pasted link": ["/add/link", "", 1],
+      "manual entry": ["/add/manual", `(await until('button[aria-expanded="false"]')).click();`, 5],
+      "backup import": ["/import", `chooseFile(${JSON.stringify(BACKUP_FILE)});`, 1],
+      "delete all accounts": ["/settings", `await until('.list-item'); clickText("Delete all accounts");`, 1],
+    };
+    for (const [name, [path, open, expected]] of Object.entries(screens)) {
+      await page.navigate(`${baseUrl}/#${path}`);
+      const sizes = await page.run(`
+        const clickText = (text) => [...document.querySelectorAll("button")].find((e) => e.textContent.includes(text)).click();
+        const chooseFile = (content) => {
+          const input = document.querySelector('input[type="file"]');
+          const files = new DataTransfer();
+          files.items.add(new File([content], "backup.json"));
+          input.files = files.files;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        ${open}
+        await wait(300);
+        return [...document.querySelectorAll('textarea, select, input:not([type="file"], [type="radio"], [type="checkbox"])')]
+          .map((e) => parseFloat(getComputedStyle(e).fontSize));
+      `);
+      check(`${name}: text of 16px or more`, sizes.length === expected && sizes.every((size) => size >= 16), `${expected} fields expected, sizes: ${sizes}`);
+    }
   },
 
   async "two tabs never overwrite each other"(cdp, baseUrl) {

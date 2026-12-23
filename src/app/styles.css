@@ -671,13 +671,18 @@ p {
 }
 
 /* iOS zooms into any focused field whose text is under 16px, and the ui-kit
-   inputs use 0.875rem. The app cannot zoom back out: Capacitor disables pinch
-   (zoomEnabled defaults to false). Set on the wrapper, the closest ancestor,
-   so it wins over the value each theme class sets; it also sizes the
-   floating label. */
+   fields use 0.875rem. The app cannot zoom back out: Capacitor disables pinch
+   (zoomEnabled defaults to false). Each kind of field has its own variable:
+   add the one of any new kind (select, date picker...). Set on the wrapper,
+   the closest ancestor, so it wins over the value each theme class sets; it
+   also sizes the floating label. */
 @media (pointer: coarse) {
   .c__input__wrapper {
     --c--components--forms-input--font-size: 1rem;
+  }
+
+  .c__textarea__wrapper {
+    --c--components--forms-textarea--font-size: 1rem;
   }
 }
 
