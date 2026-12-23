@@ -11,6 +11,11 @@ make web-image    # build it only, tagged lst-auth-web
 docker run --rm -p 8080:8080 --read-only --cap-drop ALL lst-auth-web
 ```
 
+`PRIVACY_POLICY_URL` and `LEGAL_NOTICE_URL` add links to the publisher's
+privacy policy and legal notice in the settings. They are read at build time:
+from `.env` with `make web`, or with `--build-arg PRIVACY_POLICY_URL=https://…`
+with `docker build` (`make web-image` passes none).
+
 The container listens on port 8080 (`PORT`), serves `/__lbheartbeat__` for
 health checks and runs as a non-root user with a read-only filesystem.
 

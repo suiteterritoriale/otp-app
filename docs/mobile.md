@@ -30,6 +30,8 @@ sets them in a `.env` file (git ignored, template in `.env.example`), read by
 | `MOBILE_APP_ID` | Android application ID, iOS bundle ID | `com.example.totp`, refused by Google Play |
 | `MOBILE_APP_NAME` | Name under the launcher icon | `LST Auth` |
 | `MOBILE_IOS_TEAM_ID` | Apple team that signs the iOS app | none: simulator only |
+| `PRIVACY_POLICY_URL` | Privacy policy linked from the settings (also in the web version), required by both stores | none: no link |
+| `LEGAL_NOTICE_URL` | Legal notice linked from the settings (also in the web version) | none: no link |
 
 `capacitor.config.ts` validates the ID and the name, and `cap sync` writes them
 into `capacitor.config.json`. `android/app/build.gradle` reads the application

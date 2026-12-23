@@ -174,6 +174,12 @@ export function SettingsScreen() {
           label={`${t("app.name")} ${__APP_VERSION__}`}
           description={t("settings.license")}
         />
+        {__PRIVACY_POLICY_URL__ && (
+          <ListExternalLink icon="policy" href={__PRIVACY_POLICY_URL__} label={t("settings.privacyPolicy")} />
+        )}
+        {__LEGAL_NOTICE_URL__ && (
+          <ListExternalLink icon="gavel" href={__LEGAL_NOTICE_URL__} label={t("settings.legalNotice")} />
+        )}
       </List>
 
       <Sheet open={lockOpen} onClose={() => setLockOpen(false)} title={t("settings.lockAfter")}>

@@ -205,6 +205,8 @@ export const en = {
   "settings.data": "Your accounts",
   "settings.about": "About",
   "settings.license": "Free software under the MIT license. Tap to see the source code.",
+  "settings.privacyPolicy": "Privacy policy",
+  "settings.legalNotice": "Legal notice",
   "settings.reset.action": "Delete all accounts",
   "settings.reset.title": "Delete all accounts?",
   "settings.reset.warning":

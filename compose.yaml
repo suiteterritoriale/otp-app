@@ -16,6 +16,9 @@ services:
       # Capacitor CLI usage metrics: off. HOME is thrown away with the
       # container, so `npx cap telemetry off` would not persist.
       CAP_TELEMETRY_DISABLED: "1"
+      # Links in the settings, see .env.example.
+      PRIVACY_POLICY_URL: ${PRIVACY_POLICY_URL:-}
+      LEGAL_NOTICE_URL: ${LEGAL_NOTICE_URL:-}
       MOBILE_DEV_SERVER_URL: ${MOBILE_DEV_SERVER_URL:-}
       # Identity of the mobile apps, see .env.example.
       MOBILE_APP_ID: ${MOBILE_APP_ID:-}
@@ -38,6 +41,9 @@ services:
     build:
       context: .
       target: production
+      args:
+        PRIVACY_POLICY_URL: ${PRIVACY_POLICY_URL:-}
+        LEGAL_NOTICE_URL: ${LEGAL_NOTICE_URL:-}
     ports:
       - "8952:8080"
     read_only: true

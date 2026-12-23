@@ -32,10 +32,22 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+// Links to the publisher's own documents (see .env.example). The settings show
+// no link for an empty one.
+function publisherUrl(name: string): string {
+  const url = process.env[name] ?? "";
+  if (url && !(URL.canParse(url) && new URL(url).protocol === "https:")) {
+    throw new Error(`${name} is not a valid https URL: ${url}`);
+  }
+  return url;
+}
+
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy()],
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? "dev"),
+    __PRIVACY_POLICY_URL__: JSON.stringify(publisherUrl("PRIVACY_POLICY_URL")),
+    __LEGAL_NOTICE_URL__: JSON.stringify(publisherUrl("LEGAL_NOTICE_URL")),
   },
   server: {
     port: 8950,

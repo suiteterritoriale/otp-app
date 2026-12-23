@@ -211,6 +211,8 @@ export const fr: Record<MessageKey, string> = {
   "settings.data": "Vos comptes",
   "settings.about": "À propos",
   "settings.license": "Logiciel libre sous licence MIT. Touchez pour voir le code source.",
+  "settings.privacyPolicy": "Politique de confidentialité",
+  "settings.legalNotice": "Mentions légales",
   "settings.reset.action": "Supprimer tous les comptes",
   "settings.reset.title": "Supprimer tous les comptes ?",
   "settings.reset.warning":

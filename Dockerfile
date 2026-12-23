@@ -23,7 +23,10 @@ COPY --chown=${DOCKER_USER} package.json package-lock.json .npmrc ./
 RUN npm ci
 
 COPY --chown=${DOCKER_USER} . ./
-RUN npm run build
+# Links in the settings, see .env.example. Built into the bundle.
+ARG PRIVACY_POLICY_URL=
+ARG LEGAL_NOTICE_URL=
+RUN PRIVACY_POLICY_URL="${PRIVACY_POLICY_URL}" LEGAL_NOTICE_URL="${LEGAL_NOTICE_URL}" npm run build
 
 # ---- Static server binaries, checksum verified ----------------------------------
 FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS tools-download
