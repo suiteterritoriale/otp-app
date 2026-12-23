@@ -30,6 +30,17 @@ if (keystorePropertiesFile.exists()) {
     }
 }
 
+// Version shown to users: the one of package.json, as on iOS.
+def appVersion = new JsonSlurper().parse(rootProject.file('../package.json')).version
+
+// Build number: the number of commits, so that each release gets a higher one
+// than the last. A checkout without its history gives a lower number, which
+// Google Play refuses. Same number on iOS, see scripts/ios-config.mjs.
+def buildNumber = providers.exec {
+    workingDir = rootDir
+    commandLine 'git', 'rev-list', '--count', 'HEAD'
+}.standardOutput.asText.get().trim().toInteger()
+
 android {
     // Java package of the sources, not the application ID.
     namespace = "fr.gouv.anct.suite.totp"
@@ -42,8 +53,8 @@ android {
         applicationId = capacitorConfig.appId
         minSdk = rootProject.ext.minSdkVersion
         targetSdk = rootProject.ext.targetSdkVersion
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = buildNumber
+        versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // capacitor.config.ts restricts appName to characters that need no
         // escaping in a string resource.

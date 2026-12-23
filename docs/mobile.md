@@ -105,7 +105,8 @@ Three guards enforce it:
 1. `make release-check` (`scripts/check-release-config.mjs`): CSP present in
    `dist/index.html`, no inline script, no `server.url`, no cleartext, WebView
    debugging off, native HTTP bridges off, `Identity.xcconfig` in step with the
-   synced config, nothing forbidden in the Android manifest.
+   synced config, `package.json` and the number of commits, none of its values
+   overridden in the Xcode project, nothing forbidden in the Android manifest.
 2. `android/app/build.gradle`, `preReleaseBuild`: refuses a
    `capacitor.config.json` with a dev server, cleartext or WebView debugging.
 3. `android/app/build.gradle`, `processReleaseMainManifest`: refuses a merged
@@ -113,6 +114,23 @@ Three guards enforce it:
 
 iOS has no equivalent of guards 2 and 3: run `make release-check` before
 archiving.
+
+## Version and build number
+
+The version shown to users (Android `versionName`, iOS `MARKETING_VERSION`) is
+the `version` of `package.json`, three numbers without suffix. Change it with
+`npm version --no-git-tag-version <version>`, which also updates the lockfile.
+
+The Android `versionCode` and the iOS `CURRENT_PROJECT_VERSION` are the number
+of commits (`git rev-list --count HEAD`): nothing to increment by hand, but
+both stores refuse a number already used, or on Android a lower one. So:
+
+* build releases from `main`, with its full history: a feature branch can have
+  more commits than `main` after a squash merge, and a shallow clone has fewer;
+* add at least one commit between two uploads;
+* on iOS, run `make mobile-ios` again before archiving: both numbers are
+  written into `Identity.xcconfig` at that time. Do not set them in Xcode, which
+  would write them into `project.pbxproj`, where they override the xcconfig.
 
 ## Android signing
 

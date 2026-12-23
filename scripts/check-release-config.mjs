@@ -3,6 +3,7 @@
 // `make mobile-build`, before building a release (CI runs it too).
 
 import { existsSync, readFileSync } from "node:fs";
+import { appVersion, buildNumber } from "./lib/app-version.mjs";
 
 const errors = [];
 
@@ -33,16 +34,33 @@ for (const path of ["android/app/src/main/assets/capacitor.config.json", "ios/Ap
   }
 }
 
-// Identity.xcconfig is written from the iOS capacitor.config.json: a stale one
-// would archive under another bundle ID than the one synced.
+// Identity.xcconfig is written by scripts/ios-config.mjs: a stale one would
+// archive under another bundle ID than the one synced, or with the version or
+// build number of an earlier commit.
 const iosConfigPath = "ios/App/App/capacitor.config.json";
 const xcconfigPath = "ios/App/App/Identity.xcconfig";
 if (!existsSync(xcconfigPath)) {
   errors.push(`${xcconfigPath} is missing: run make mobile-build`);
 } else if (existsSync(iosConfigPath)) {
-  const { appId } = JSON.parse(readFileSync(iosConfigPath, "utf8"));
-  if (!readFileSync(xcconfigPath, "utf8").includes(`PRODUCT_BUNDLE_IDENTIFIER = ${appId}\n`)) {
-    errors.push(`${xcconfigPath} does not match ${iosConfigPath}: run make mobile-build`);
+  const xcconfig = readFileSync(xcconfigPath, "utf8").split("\n");
+  const expected = {
+    PRODUCT_BUNDLE_IDENTIFIER: JSON.parse(readFileSync(iosConfigPath, "utf8")).appId,
+    MARKETING_VERSION: appVersion(),
+    CURRENT_PROJECT_VERSION: buildNumber(),
+  };
+  for (const [setting, value] of Object.entries(expected)) {
+    if (!xcconfig.includes(`${setting} = ${value}`)) {
+      errors.push(`${xcconfigPath}: ${setting} is not ${value}: run make mobile-build`);
+    }
+  }
+}
+
+// Set in the project, they would override Identity.xcconfig.
+const xcodeProjectPath = "ios/App/App.xcodeproj/project.pbxproj";
+const xcodeProject = readFileSync(xcodeProjectPath, "utf8");
+for (const setting of ["PRODUCT_BUNDLE_IDENTIFIER", "MARKETING_VERSION", "CURRENT_PROJECT_VERSION"]) {
+  if (xcodeProject.includes(`${setting} = `)) {
+    errors.push(`${xcodeProjectPath} sets ${setting}, which overrides ${xcconfigPath}: remove it`);
   }
 }
 

@@ -24,6 +24,8 @@ services:
       MOBILE_APP_ID: ${MOBILE_APP_ID:-}
       MOBILE_APP_NAME: ${MOBILE_APP_NAME:-}
       MOBILE_IOS_TEAM_ID: ${MOBILE_IOS_TEAM_ID:-}
+      # Number of commits, set by the Makefile.
+      MOBILE_BUILD_NUMBER: ${MOBILE_BUILD_NUMBER:-}
     # node_modules stays in the bind mount: Gradle and Xcode read the
     # Capacitor sources from it on the host.
     volumes:

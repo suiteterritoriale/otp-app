@@ -5,6 +5,9 @@ DOCKER_UID   = $(shell id -u)
 COMPOSE      = DOCKER_UID=$(DOCKER_UID) docker compose
 NODE         = $(COMPOSE) run --rm --build node
 
+# Build number of the iOS app, counted here: the Node container has no git.
+export MOBILE_BUILD_NUMBER := $(shell git rev-list --count HEAD)
+
 default: help
 
 ## -- Setup
